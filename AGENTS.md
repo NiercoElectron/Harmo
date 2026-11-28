@@ -4,9 +4,10 @@ You are working on **Harmo**, an open source app for building chord progressions
 on its own and as a plugin inside a DAW. Read this whole file before changing anything. People contributing by hand
 should read [CONTRIBUTING.md](CONTRIBUTING.md) instead; these rules include it and add what an agent needs.
 
-There is no code yet. The language ([decision 9](docs/decisions.md#9-c-with-juce)) and how the code is built and tested
-([decision 13](docs/decisions.md#13-how-the-code-is-built-and-tested)) are chosen. The rules marked **(once there is
-code)** are filled in with the first code.
+Harmo is at its start: the music theory names chords, and the app and the plugin open an empty window. The language
+([decision 9](docs/decisions.md#9-c-with-juce)) and how the code is built and tested
+([decision 13](docs/decisions.md#13-how-the-code-is-built-and-tested)) are chosen. The rules marked **(once decided)**
+are filled in when they are.
 
 ## Who decides
 
@@ -63,7 +64,9 @@ git push
 - **Nothing that can wait runs on the audio thread**: no memory allocation, no locks, no files, no logging inside the
   code that makes sound. A glitch there is heard as a click.
 - **Libraries come through CMake** at a fixed version (JUCE 9, Catch2). Don't add one without asking.
-- **(once there is code)** the folders, and the style settings.
+- **Folders:** `source/theory/` is the music theory (no JUCE); `source/plugin/` is what JUCE runs, the same for the app
+  and the plugin; `tests/theory/` tests the theory. [CMakeLists.txt](CMakeLists.txt) says what builds what.
+- **(once decided)** the style settings. Until then, follow the code around: four spaces, braces on their own line.
 
 ## Language
 
@@ -78,8 +81,28 @@ git push
   what a musician would write, not only that the code runs.
 - **Report results as they are.** If something failed, say what and show the output. Never call a change done or tested
   when it wasn't.
-- Tests are written with **Catch2** and run with CTest. The music theory is tested on its own, without JUCE.
-- **(once there is code)** the folder of the tests, and the exact commands to run before calling a change done.
+- Tests are written with **Catch2** in `tests/`, and run with CTest. The music theory is tested on its own, without
+  JUCE: the `theory` preset builds and tests it in seconds, without downloading JUCE.
+
+Before saying a change is done, build everything and run the tests:
+
+```bash
+cmake --preset default
+cmake --build --preset debug
+ctest --preset debug
+```
+
+For a change to the music theory alone, the quick way is:
+
+```bash
+cmake --preset theory
+cmake --build --preset theory
+ctest --preset theory
+```
+
+The app is at `build/Harmo_artefacts/Debug/Standalone/Harmo.exe`, and the plugin at
+`build/Harmo_artefacts/Debug/VST3/Harmo.vst3`. Open the app and look at what you changed: a passing test can still
+draw something wrong.
 
 ## Documentation, with every feature
 

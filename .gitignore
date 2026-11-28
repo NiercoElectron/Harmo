@@ -12,6 +12,7 @@ build
 out
 cmake-build-*
 .vs
+CMakeUserPresets.json
 
 # Editor directories and files
 .vscode/*

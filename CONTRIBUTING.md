@@ -29,7 +29,30 @@ git clone https://github.com/NiercoElectron/Harmo.git
 cd Harmo
 ```
 
-How to install and run it will be here once there is code.
+Harmo is C++ with [JUCE](https://juce.com), built with CMake. On Windows you need:
+
+- the [Build Tools for Visual Studio 2022](https://visualstudio.microsoft.com/downloads/), with **Desktop development
+  with C++** (the Visual Studio editor isn't needed);
+- [CMake](https://cmake.org) 3.22 or newer;
+- an editor: VS Code with the **CMake Tools** and **C/C++** extensions works well.
+
+With winget:
+
+```bash
+winget install --id Microsoft.VisualStudio.2022.BuildTools --override "--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+winget install --id Kitware.CMake
+```
+
+Then build and test:
+
+```bash
+cmake --preset default        # the first time, downloads JUCE and Catch2 (a few minutes)
+cmake --build --preset debug
+ctest --preset debug
+```
+
+The app is `build/Harmo_artefacts/Debug/Standalone/Harmo.exe`. The plugin is
+`build/Harmo_artefacts/Debug/VST3/Harmo.vst3`: copy it to `C:\Program Files\Common Files\VST3` for a DAW to find it.
 
 Before a change:
 

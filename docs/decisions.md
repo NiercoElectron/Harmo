@@ -156,6 +156,17 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
     used apart from Harmo under MIT (decision 10).
 - **Why:** I use VS Code and not Visual Studio. Downloading JUCE through CMake needs no git commands besides the usual
   ones.
+- **How:** [CMakeLists.txt](../CMakeLists.txt) builds three parts: `harmo_theory` (the music theory), `Harmo` (the app
+  and the VST3 plugin, JUCE 9.0.6) and `harmo_tests` (Catch2 3.16.1). [CMakePresets.json](../CMakePresets.json) has a
+  `theory` preset that builds only the theory and its tests, without JUCE. The first theory names chords and degrees
+  from intervals, with the spelling a musician would use (F# and a seventh give E#, not F).
+- **Checked (2026-11-28):** on my PC, with the Build Tools 2022 (MSVC 19.44) and CMake 4.4.4, everything builds with no
+  warnings, and the 16 tests in `tests/theory/` pass: reading intervals and notes, moving a note by an interval, chord
+  names (Dm7, G7sus4, E#dim…) and degrees (ii, bVII, vii°, bVI+). The app opens a window with Harmo's name and "Dm7 is
+  the ii of C major", worked out by the theory. The VST3 plugin is built, but not opened in a DAW yet.
+- **Not decided yet (Claude's choices in the first code):** Harmo shows in a DAW as an instrument that takes MIDI in
+  and sends MIDI out; its maker's name is "NiercoElectron"; its codes are `Nrco` and `Hrmo`. The codes can't change
+  after the first release, or saved DAW projects lose Harmo.
 
 ## Open questions
 
