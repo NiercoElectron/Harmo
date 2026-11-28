@@ -69,4 +69,42 @@ std::optional<Interval> parseInterval(std::string_view text)
     interval.degree = degree;
     return interval;
 }
+
+Interval defaultInterval(int semitones)
+{
+    // Flats rather than sharps, as most chord charts write them; b5 rather than #4, as on the circle (decision 14).
+    static constexpr std::array<Interval, 12> names{{
+        {1, 0},
+        {2, -1},
+        {2, 0},
+        {3, -1},
+        {3, 0},
+        {4, 0},
+        {5, -1},
+        {5, 0},
+        {6, -1},
+        {6, 0},
+        {7, -1},
+        {7, 0},
+    }};
+    return names[static_cast<size_t>(((semitones % 12) + 12) % 12)];
+}
+
+Role roleOf(Interval interval)
+{
+    if (interval.degree == 1)
+        return Role::root;
+
+    switch (interval.degree % 7)
+    {
+    case 3:
+        return Role::third;
+    case 5:
+        return Role::fifth;
+    case 0:
+        return Role::seventh;
+    default:
+        return Role::other;
+    }
+}
 } // namespace harmo

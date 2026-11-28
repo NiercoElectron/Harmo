@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include "plugin/CircleState.h"
+
 #include <juce_audio_processors/juce_audio_processors.h>
 
 class HarmoProcessor final : public juce::AudioProcessor
@@ -41,6 +43,14 @@ public:
     void getStateInformation(juce::MemoryBlock& destData) override;
     void setStateInformation(const void* data, int sizeInBytes) override;
 
+    // What is on the circle. Kept here so it survives the window being closed and opened again.
+    CircleState& getCircleState()
+    {
+        return circle;
+    }
+
 private:
+    CircleState circle;
+
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(HarmoProcessor)
 };

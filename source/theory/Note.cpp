@@ -73,4 +73,27 @@ Note transpose(Note note, Interval interval)
 
     return result;
 }
+
+Note simplified(Note note)
+{
+    if (note.accidental >= -1 && note.accidental <= 1)
+        return note;
+
+    // Each pitch class with its plainest name, flats rather than sharps.
+    static constexpr std::array<Note, 12> plainest{{
+        {0, 0},
+        {1, -1},
+        {1, 0},
+        {2, -1},
+        {2, 0},
+        {3, 0},
+        {4, -1},
+        {4, 0},
+        {5, -1},
+        {5, 0},
+        {6, -1},
+        {6, 0},
+    }};
+    return plainest[static_cast<size_t>(note.pitchClass())];
+}
 } // namespace harmo

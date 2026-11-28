@@ -169,6 +169,35 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
   that takes MIDI in and sends MIDI out; the maker's name "NiercoElectron"; the codes `Nrco` and `Hrmo`. The codes
   can't change after the first release, or saved DAW projects lose Harmo.
 
+## 14. The circle of intervals
+
+- **Date:** 2026-11-28
+- **Status:** adopted
+- **Decision:** the first part of Harmo is the circle (decision 2), on its own: no sound, no progression and no scale
+  yet. I chose each part from Claude's options, all of them its recommendations:
+  - **The root is found by Harmo**: it tries the marked notes until one gives the chord a name, and keeps the root it
+    had while that still gives a name. A **right click** makes a note the root by hand. The other option was the first
+    note clicked.
+  - **Each point shows its interval from the tonic and, smaller, its note.** The other option was only the interval.
+  - **The shape and the colours by role** (root, third, fifth, seventh, other) come now, not later.
+  - **A tonic selector** above the circle now; the scale comes with the progression.
+  - **The spelling comes from the chord recognized**: three notes 0, 3 and 6 semitones apart make a diminished chord,
+    so the 6 is a b5. With no name, the circle's own spelling: 1, b2, 2, b3, 3, 4, b5, 5, b6, 6, b7, 7.
+  - **Ready shapes** (maj7, m7, sus4…) come in the next step.
+- **Why:** the circle is the heart of the idea, and it can be tried with the eyes before Harmo makes any sound.
+- **How:** the music theory reads the circle ([Circle.h](../source/theory/Circle.h)): it recognizes chords by
+  semitones (`matchChord`), finds the root, spells the notes and gives each its role. When no root was there before,
+  the first one going round from the tonic wins, so C, E, G and A are C6, and B, D, F and A are Dm6, until a right
+  click says otherwise. On the screen ([CircleComponent.cpp](../source/plugin/CircleComponent.cpp)) a note's name with
+  two flats or sharps is shown with one (the b5 of Db is Abb on paper and G on the screen), as Claude suggested. The
+  circle is kept in the processor, so a DAW can close and open the window without losing it.
+- **Checked (2026-11-28):** 32 tests pass. `tests/theory/CircleTests.cpp` checks the root found (Dm7, G7, Em), the
+  root kept (Am to Am7, C to C6), the root moved when it stops giving a name or is unmarked, the root chosen by hand
+  (Am7, Bm7b5, kept with no name), the spelling (b5 in Cdim, #5 in Caug, bb7 in a dim7, 9 in Cadd9), the circle's own
+  spelling and each note's role; `NoteTests.cpp` checks the simplified names. In the app, clicking D, F, A and C shows
+  Dm7, ii in C, and a right click on F turns it into F6, IV in C, with the colours of each role. Not tried inside FL
+  Studio yet.
+
 ## Open questions
 
 - **Which instruments first:** guitar and piano, or another one (cavaquinho, bass…)?

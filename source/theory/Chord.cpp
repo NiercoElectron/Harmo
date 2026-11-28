@@ -62,6 +62,16 @@ std::vector<std::string> sortedNotes(std::vector<Interval> notes)
     return texts;
 }
 
+// Semitones brought into one octave, lowest first, without repeats: what the circle can tell apart.
+std::vector<int> pointsOnCircle(std::vector<int> semitones)
+{
+    for (auto& s : semitones)
+        s = ((s % 12) + 12) % 12;
+    std::sort(semitones.begin(), semitones.end());
+    semitones.erase(std::unique(semitones.begin(), semitones.end()), semitones.end());
+    return semitones;
+}
+
 bool contains(const std::vector<Interval>& notes, std::string_view text)
 {
     return std::any_of(notes.begin(), notes.end(), [text](const Interval& note) { return note.text() == text; });
@@ -80,6 +90,27 @@ std::optional<std::string> chordSuffix(const std::vector<Interval>& notes)
 
         if (sortedNotes(chordNotes) == wanted)
             return std::string(chord.suffix);
+    }
+
+    return std::nullopt;
+}
+
+std::optional<ChordMatch> matchChord(const std::vector<int>& semitonesFromRoot)
+{
+    const auto wanted = pointsOnCircle(semitonesFromRoot);
+
+    for (const auto& chord : knownChords())
+    {
+        ChordMatch match{std::string(chord.suffix), {}};
+        std::vector<int> points;
+        for (const auto text : chord.notes)
+        {
+            match.notes.push_back(*parseInterval(text));
+            points.push_back(match.notes.back().semitones());
+        }
+
+        if (pointsOnCircle(points) == wanted)
+            return match;
     }
 
     return std::nullopt;

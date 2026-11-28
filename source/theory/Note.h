@@ -34,4 +34,8 @@ std::optional<Note> parseNote(std::string_view text);
 // The note an interval above another, spelled the way a musician would: the letter moves by the interval's degree
 // and the sharps or flats make up the rest. F# and a "7" give E#, not F; C and a "b5" give Gb, not F#.
 Note transpose(Note note, Interval interval);
+
+// The same key written with at most one sharp or flat, to show on the screen: Abb becomes G and G## becomes A. A note
+// with one sharp or flat, like E# or Cb, stays as it is, because that is how a musician writes it in its key.
+Note simplified(Note note);
 } // namespace harmo

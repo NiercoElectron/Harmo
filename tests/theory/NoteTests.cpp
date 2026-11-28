@@ -45,3 +45,16 @@ TEST_CASE("A note moved by an interval keeps the right letter")
     CHECK(transpose(note("Gb"), interval("4")).name() == "Cb");
     CHECK(transpose(note("A"), interval("9")).name() == "B");
 }
+
+TEST_CASE("Notes with two sharps or flats are shown with one at most")
+{
+    CHECK(simplified(note("Abb")).name() == "G");
+    CHECK(simplified(note("Fbb")).name() == "Eb");
+    CHECK(simplified(note("G##")).name() == "A");
+    CHECK(simplified(note("E#")).name() == "E#");
+    CHECK(simplified(note("Cb")).name() == "Cb");
+    CHECK(simplified(note("D")).name() == "D");
+
+    // The b5 of Db is Abb on paper, and G on the screen.
+    CHECK(simplified(transpose(note("Db"), interval("b5"))).name() == "G");
+}

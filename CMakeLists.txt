@@ -25,7 +25,8 @@ include(FetchContent)
 add_library(harmo_theory STATIC
     source/theory/Interval.cpp
     source/theory/Note.cpp
-    source/theory/Chord.cpp)
+    source/theory/Chord.cpp
+    source/theory/Circle.cpp)
 target_include_directories(harmo_theory PUBLIC source)
 
 if(MSVC)
@@ -57,7 +58,8 @@ if(HARMO_BUILD_APP)
 
     target_sources(Harmo PRIVATE
         source/plugin/PluginProcessor.cpp
-        source/plugin/PluginEditor.cpp)
+        source/plugin/PluginEditor.cpp
+        source/plugin/CircleComponent.cpp)
 
     target_compile_definitions(Harmo PUBLIC
         JUCE_WEB_BROWSER=0
@@ -84,7 +86,8 @@ if(HARMO_BUILD_TESTS)
     add_executable(harmo_tests
         tests/theory/IntervalTests.cpp
         tests/theory/NoteTests.cpp
-        tests/theory/ChordTests.cpp)
+        tests/theory/ChordTests.cpp
+        tests/theory/CircleTests.cpp)
     target_link_libraries(harmo_tests PRIVATE harmo_theory Catch2::Catch2WithMain)
 
     # Each TEST_CASE becomes its own test in CTest and in VS Code's Testing panel.

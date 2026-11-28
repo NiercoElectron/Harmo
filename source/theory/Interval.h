@@ -31,4 +31,21 @@ struct Interval
 // Reads an interval written as text. Gives nothing if the text isn't one: empty, a degree outside 1 to 13, flats and
 // sharps mixed, or anything after the number.
 std::optional<Interval> parseInterval(std::string_view text);
+
+// The circle's own name for a number of semitones from 0 to 11, used when no chord says otherwise: 1, b2, 2, b3, 3, 4,
+// b5, 5, b6, 6, b7, 7. Other numbers are brought into one octave first.
+Interval defaultInterval(int semitones);
+
+// What a note does in a chord, by its interval from the root. It decides the note's colour on the circle and on the
+// instruments (decision 2): a 3 or a b3 is a third, a 7 or a b7 a seventh, and 2, 4, 6, 9, 11 and 13 are "other".
+enum class Role
+{
+    root,
+    third,
+    fifth,
+    seventh,
+    other,
+};
+
+Role roleOf(Interval interval);
 } // namespace harmo

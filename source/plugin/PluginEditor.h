@@ -1,8 +1,9 @@
-// Harmo's window, the same in the app and inside a DAW. It is drawn with JUCE (decision 11). For now it only shows
-// Harmo's name and one chord worked out by the music theory, to show that the two parts are connected.
+// Harmo's window, the same in the app and inside a DAW, drawn with JUCE (decision 11). For now it holds the tonic
+// selector, the circle of intervals (decision 14) and the key to the circle's colours.
 
 #pragma once
 
+#include "plugin/CircleComponent.h"
 #include "plugin/PluginProcessor.h"
 
 class HarmoEditor final : public juce::AudioProcessorEditor
@@ -15,8 +16,14 @@ public:
     void resized() override;
 
 private:
-    // Worked out once, when the window opens, so drawing doesn't repeat it.
-    juce::String exampleChord;
+    HarmoProcessor& harmoProcessor;
+
+    juce::Label tonicLabel;
+    juce::ComboBox tonicSelector;
+    CircleComponent circle;
+
+    // Where the key to the colours is drawn, under the circle.
+    juce::Rectangle<int> legendArea;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(HarmoEditor)
 };

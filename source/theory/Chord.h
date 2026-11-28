@@ -16,6 +16,17 @@ namespace harmo
 // any order. Gives nothing for a set of notes Harmo doesn't know a name for yet.
 std::optional<std::string> chordSuffix(const std::vector<Interval>& notes);
 
+// A chord recognized only by how many semitones each note is above the root, as the circle gives them: the circle has
+// 12 points and can't tell "b5" from "#4". The chord brings its own spelling: 0, 3 and 6 semitones are a diminished
+// chord, so its notes are 1, b3 and b5. A 2 and a 9 are the same point, so 0, 2, 4 and 7 are an add9 chord.
+struct ChordMatch
+{
+    std::string suffix;
+    std::vector<Interval> notes;
+};
+
+std::optional<ChordMatch> matchChord(const std::vector<int>& semitonesFromRoot);
+
 // The whole name of a chord in a key: the tonic C, the root "2" and the notes 1, b3, 5, b7 give "Dm7".
 std::optional<std::string> chordName(Note tonic, Interval root, const std::vector<Interval>& notes);
 
