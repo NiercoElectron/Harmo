@@ -4,8 +4,8 @@ You are working on **Harmo**, an open source app for building chord progressions
 on its own and as a plugin inside a DAW. Read this whole file before changing anything. People contributing by hand
 should read [CONTRIBUTING.md](CONTRIBUTING.md) instead; these rules include it and add what an agent needs.
 
-Harmo is at its start: the progression, what could come next, the circle and the sound work; time, the instruments
-and projects are not built yet. The language
+Harmo is at its start: the progression with its time, what could come next, the circle and the sound work; the
+instruments and projects are not built yet. The language
 ([decision 9](docs/decisions.md#9-c-with-juce)) and how the code is built and tested
 ([decision 13](docs/decisions.md#13-how-the-code-is-built-and-tested)) are chosen. The rules marked **(once decided)**
 are filled in when they are.
@@ -66,7 +66,7 @@ git push
   code that makes sound. A glitch there is heard as a click.
 - **Libraries come through CMake** at a fixed version (JUCE 9, Catch2). Don't add one without asking.
 - **Folders:** `source/theory/` is the music theory (no JUCE); `source/model/` is the song being built, its tonic,
-  scale and progression (no JUCE); `source/audio/` is plain C++ used by the sound (no JUCE); `source/plugin/` is what JUCE runs, the same for the app and the plugin; `tests/` has a folder for each. [CMakeLists.txt](CMakeLists.txt) says what builds what.
+  scale, time and progression, and tap tempo (no JUCE); `source/audio/` is plain C++ used by the sound (no JUCE); `source/plugin/` is what JUCE runs, the same for the app and the plugin; `tests/` has a folder for each. [CMakeLists.txt](CMakeLists.txt) says what builds what.
 - **(once decided)** the style settings. Until then, follow the code around: four spaces, braces on their own line.
 
 ## Language

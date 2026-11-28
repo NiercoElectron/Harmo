@@ -103,7 +103,9 @@ if(HARMO_BUILD_TESTS)
         tests/theory/ScaleTests.cpp
         tests/theory/SuggestTests.cpp
         tests/model/SongTests.cpp
-        tests/audio/ChordSchedulerTests.cpp)
+        tests/model/TapTempoTests.cpp
+        tests/audio/ChordSchedulerTests.cpp
+        tests/audio/MetronomeTests.cpp)
     target_link_libraries(harmo_tests PRIVATE harmo_theory Catch2::Catch2WithMain)
 
     # Each TEST_CASE becomes its own test in CTest and in VS Code's Testing panel.

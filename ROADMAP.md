@@ -7,14 +7,13 @@ Want something that isn't here? Open an issue with **Idea**, and say how you do 
 
 ## The first version
 
-- **Time**: a time signature, BPM with a metronome, a length for each chord and the progression laid out in bars,
-  played in a loop. Today every chord is a bar of 4/4 at 90 BPM, played once.
-- **Scrolling the progression** when it has more chords than fit in the window.
 - **On piano and guitar**: a playable shape of each chord, with the other shapes one click away.
 - **Projects**: new, open and save `.harmo` files, with autosave.
 
 ## Then
 
+- **Chords of half a beat**, and a change of time signature or tempo in the middle of a song.
+- **In a DAW, following its tempo and its play button**, instead of Harmo's own.
 - **Every note of the chord on the whole neck or keyboard**, besides a single shape.
 - **More instruments and tunings**: bass, cavaquinho, ukulele, mandolin, viola caipira, Drop D, DADGAD.
 - **Shapes chosen for the whole progression**, so the hand moves little, in the part of the neck you choose.

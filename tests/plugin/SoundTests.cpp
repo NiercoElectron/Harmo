@@ -1,4 +1,4 @@
-// Harmo's processor makes sound and MIDI (decision 17), run here without a window or a DAW: blocks of audio are asked
+// Harmo's processor makes sound and MIDI (decisions 17 and 20), run here without a window or a DAW: blocks of audio are asked
 // for one after another, as a sound card or a DAW would.
 
 #include "plugin/PluginProcessor.h"
@@ -96,22 +96,78 @@ TEST_CASE("Notes from a MIDI keyboard are played")
     CHECK(block.peak > 0.01f);
 }
 
-TEST_CASE("A progression plays a bar per chord, and tells which chord is sounding")
+TEST_CASE("A progression plays each chord for its beats, and tells which chord is sounding")
 {
     Prepared harmo;
-    harmo.processor.playProgression({{48, 60, 64, 67}, {43, 62, 67, 71}});
+
+    // 120 BPM in 4/4, without the loop: a chord of 4 beats lasts 2 seconds.
+    harmo.processor.setTiming(120, 4, false, false);
+    harmo.processor.playProgression({{48, 60, 64, 67}, {43, 62, 67, 71}}, {4, 4}, false);
 
     const auto first = run(harmo.processor);
     CHECK(first.notesOn == 4);
     CHECK(harmo.processor.playingChord() == 0);
 
-    // A bar of 4/4 at 90 BPM is 2.67 seconds: the second chord sounds by 3 seconds, and nothing by 6.
+    // The second chord sounds by 3 seconds, and nothing by 5.
     const int blocksPerSecond = static_cast<int>(testSampleRate / blockSize);
     for (int i = 0; i < 3 * blocksPerSecond; ++i)
         run(harmo.processor);
     CHECK(harmo.processor.playingChord() == 1);
 
-    for (int i = 0; i < 3 * blocksPerSecond; ++i)
+    for (int i = 0; i < 2 * blocksPerSecond; ++i)
         run(harmo.processor);
     CHECK(harmo.processor.playingChord() == -1);
+    CHECK_FALSE(harmo.processor.progressionRunning());
+}
+
+TEST_CASE("In a loop, the progression plays until it is stopped")
+{
+    Prepared harmo;
+    harmo.processor.setTiming(120, 4, true, false);
+    harmo.processor.playProgression({{48, 60, 64, 67}, {43, 62, 67, 71}}, {4, 4}, false);
+
+    // Past the end of the two chords (4 seconds), the first one again.
+    const int blocksPerSecond = static_cast<int>(testSampleRate / blockSize);
+    for (int i = 0; i < 5 * blocksPerSecond; ++i)
+        run(harmo.processor);
+    CHECK(harmo.processor.playingChord() == 0);
+    CHECK(harmo.processor.progressionRunning());
+
+    harmo.processor.playChord({});
+    run(harmo.processor);
+    CHECK_FALSE(harmo.processor.progressionRunning());
+}
+
+TEST_CASE("The metronome is heard, and doesn't go out as MIDI")
+{
+    Prepared harmo;
+    harmo.processor.setTiming(120, 4, true, true);
+
+    // A silent chord, so all that sounds is the click.
+    harmo.processor.playProgression({{}}, {4}, false);
+    const auto block = run(harmo.processor);
+    CHECK(block.peak > 0.05f);
+    CHECK(block.peak < 1.0f);
+    CHECK(block.notesOn == 0);
+}
+
+TEST_CASE("The count-in clicks before the first chord")
+{
+    Prepared harmo;
+    harmo.processor.setTiming(120, 4, true, false);
+    harmo.processor.playProgression({{48, 60, 64, 67}}, {4}, true);
+
+    const auto click = run(harmo.processor);
+    CHECK(click.peak > 0.05f);
+    CHECK(click.notesOn == 0);
+    CHECK(harmo.processor.progressionRunning());
+    CHECK(harmo.processor.playingChord() == -1);
+
+    // A bar at 120 BPM is 2 seconds; the chord starts after it.
+    const int blocksPerSecond = static_cast<int>(testSampleRate / blockSize);
+    int notesOn = 0;
+    for (int i = 0; i < 3 * blocksPerSecond; ++i)
+        notesOn += run(harmo.processor).notesOn;
+    CHECK(notesOn == 4);
+    CHECK(harmo.processor.playingChord() == 0);
 }

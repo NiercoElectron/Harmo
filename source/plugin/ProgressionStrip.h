@@ -1,6 +1,11 @@
-// The progression on the screen (decision 18): a row of chords, each with its name and degree, and a + at the end.
-// A click selects a chord (the circle then edits it); dragging a chord moves it; the × in the corner of the chord under
-// the mouse removes it; the chord sounding while the progression plays is lit.
+// The progression on the screen (decisions 18 and 20), laid out in bars like a chord chart: rows of 4 bars, each chord
+// as wide as it lasts, with the bar numbers above and faint lines on the beats. A chord that crosses the end of a row
+// goes on in the next one.
+//
+// A click selects a chord (the circle then edits it); dragging a chord moves it; dragging its right edge makes it
+// longer or shorter, a beat at a time; the × in the corner of the chord under the mouse removes it; the chord sounding
+// while the progression plays is lit. It is as tall as its rows, and the window scrolls it when it has more rows than
+// fit.
 
 #pragma once
 
@@ -11,6 +16,7 @@
 
 #include <functional>
 #include <optional>
+#include <vector>
 
 class ProgressionStrip final : public juce::Component
 {
@@ -23,17 +29,21 @@ public:
     // The + was clicked.
     std::function<void()> onAdd;
 
-    // A chord was dragged to another place.
-    std::function<void()> onMove;
-
-    // A chord was removed with its ×.
-    std::function<void()> onRemove;
+    // A chord was dragged to another place, made longer or shorter, or removed with its ×.
+    std::function<void()> onChange;
 
     // Lights the chord sounding in the progression, or none with -1.
     void setPlaying(int chord);
 
-    // Draws the progression again after it changed: a chord added, removed, edited, or the tonic or the scale.
+    // Draws the progression again after it changed: a chord added, removed, edited, the tonic, the scale or the time
+    // signature. Takes the height its rows need.
     void refresh();
+
+    // How tall the rows are in a width: as many rows as the chords and the + take.
+    int heightFor(int width) const;
+
+    // Where the selected chord starts, so the window can scroll to it.
+    juce::Rectangle<int> selectedBounds() const;
 
     void paint(juce::Graphics&) override;
     void resized() override;
@@ -44,18 +54,40 @@ public:
     void mouseExit(const juce::MouseEvent&) override;
 
 private:
-    // Each chord's width: wide when there is room, narrower when there are many.
-    int chordWidth() const;
-    juce::Rectangle<int> chordBounds(size_t chord) const;
+    // A piece of a chord inside one row. Most chords are one piece; one that crosses the end of a row is two or more.
+    struct Piece
+    {
+        size_t chord = 0;
+        juce::Rectangle<float> area;
+        bool first = true;
+        bool last = true;
+    };
 
-    // Where the × that removes a chord is, in its top right corner.
-    juce::Rectangle<int> removeBounds(size_t chord) const;
+    int beatsPerRow() const;
+    float beatWidth(int width) const;
+
+    // Where a beat of the progression falls: its row, and its x in the row.
+    juce::Point<float> placeOf(int beat, int width) const;
+
+    std::vector<Piece> pieces() const;
+
+    // Where the + goes: just after the last chord, or at the start of the next row when the row is full.
+    juce::Rectangle<int> addBounds(int width) const;
 
     // The chord under a point, or -1.
     int chordAt(juce::Point<int> position) const;
 
+    // The chord whose right edge is under a point, to drag its length, or -1.
+    int edgeAt(juce::Point<int> position) const;
+
+    // Where the × that removes a chord is, in the top right corner of its first piece.
+    juce::Rectangle<int> removeBounds(size_t chord) const;
+
+    // The beat under a point, counted from the start of the progression, with its fraction.
+    float beatAt(juce::Point<int> position) const;
+
     // Where a dragged chord would land: 0 is before the first chord, the number of chords after the last.
-    size_t dropPlaceAt(int x) const;
+    size_t dropPlaceAt(juce::Point<int> position) const;
 
     harmo::Song& song;
     const Preferences& preferences;
@@ -70,6 +102,9 @@ private:
     std::optional<size_t> dragged;
     bool dragging = false;
     size_t dropPlace = 0;
+
+    // The chord whose length is being dragged.
+    std::optional<size_t> stretching;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ProgressionStrip)
 };

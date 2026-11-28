@@ -2,12 +2,14 @@
 // VST3 plugin (decision 12). JUCE calls processBlock many times a second from the audio thread, so nothing in it may
 // wait: no memory allocation, no locks, no files (AGENTS.md).
 //
-// It plays the chord the window asks for, with Harmo's own sound, and sends the same notes out as MIDI, so a DAW can
-// play them with another instrument too (decision 17). Notes coming in from a MIDI keyboard are played as well.
+// It plays the chord or the progression the window asks for, with Harmo's own sound, and sends the same notes out as
+// MIDI, so a DAW can play them with another instrument too (decision 17). Notes coming in from a MIDI keyboard are
+// played as well. The progression keeps Harmo's own tempo, even in a DAW (decision 20), with its metronome.
 
 #pragma once
 
 #include "audio/ChordScheduler.h"
+#include "audio/Metronome.h"
 #include "model/Song.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
@@ -60,18 +62,44 @@ public:
         scheduler.request(notes);
     }
 
-    // From the window: play these chords one after the other, a bar of 4/4 at 90 BPM each, for now (decision 18).
-    void playProgression(const std::vector<std::vector<int>>& chords);
+    // From the window: play these chords from the start, each for its beats, with a bar of clicks first if countIn
+    // (decision 20).
+    void playProgression(const std::vector<std::vector<int>>& chords, const std::vector<int>& beats, bool countIn)
+    {
+        scheduler.requestSequence(chords, beats, countIn);
+    }
 
-    // From the window: which chord of the progression is sounding, from 0, or -1 when it isn't playing.
+    // From the window: the progression changed while it plays; it goes on from the same place.
+    void updateProgression(const std::vector<std::vector<int>>& chords, const std::vector<int>& beats)
+    {
+        scheduler.updateSequence(chords, beats);
+    }
+
+    // From the window, at any time: the tempo, the beats in a bar, the loop and the metronome.
+    void setTiming(int beatsPerMinute, int beatsPerBar, bool loop, bool clicks)
+    {
+        scheduler.setTempo(beatsPerMinute);
+        scheduler.setBeatsPerBar(beatsPerBar);
+        scheduler.setLoop(loop);
+        scheduler.setMetronome(clicks);
+    }
+
+    // From the window: which chord of the progression is sounding, from 0, or -1 when none is.
     int playingChord() const
     {
         return scheduler.playingChord();
     }
 
+    // From the window: true while the progression plays, its count-in too.
+    bool progressionRunning() const
+    {
+        return scheduler.isRunning();
+    }
+
 private:
     harmo::Song song;
     harmo::ChordScheduler scheduler;
+    harmo::Metronome metronome;
     juce::Synthesiser synth;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(HarmoProcessor)

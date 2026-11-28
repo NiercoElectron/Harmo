@@ -11,19 +11,7 @@ constexpr int voices = 24;
 
 // How long a chord asked for by the window sounds, in seconds, before its notes are let go.
 constexpr double chordSeconds = 2.0;
-
-// A progression plays a bar of 4/4 at 90 BPM per chord, until the time step brings the time signature, the BPM and a
-// length for each chord.
-constexpr double beatsPerChord = 4.0;
-constexpr double beatsPerMinute = 90.0;
 } // namespace
-
-void HarmoProcessor::playProgression(const std::vector<std::vector<int>>& chords)
-{
-    // Before the sound starts the sample rate isn't known yet; 48000 is the most common.
-    const double rate = getSampleRate() > 0.0 ? getSampleRate() : 48000.0;
-    scheduler.requestSequence(chords, static_cast<int>(rate * beatsPerChord * 60.0 / beatsPerMinute));
-}
 
 HarmoProcessor::HarmoProcessor()
     // An instrument: no audio comes in, stereo goes out.
@@ -93,6 +81,8 @@ void HarmoProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
     juce::ignoreUnused(samplesPerBlock);
     synth.setCurrentPlaybackSampleRate(sampleRate);
     scheduler.setChordLength(static_cast<int>(sampleRate * chordSeconds));
+    scheduler.setSampleRate(sampleRate);
+    metronome.setSampleRate(sampleRate);
 }
 
 void HarmoProcessor::releaseResources()
@@ -113,14 +103,20 @@ void HarmoProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBu
     // The chord the window asked for joins the MIDI that came in (from a keyboard or the DAW). The DAW gives a MIDI
     // buffer with room for its own events; adding a chord's few notes fits in it in practice, though JUCE could grow
     // it if it didn't.
-    scheduler.process(numSamples, [&](int sampleOffset, int note, bool isOn) {
-        const auto message = isOn ? juce::MidiMessage::noteOn(1, note, 0.8f) : juce::MidiMessage::noteOff(1, note);
-        midiMessages.addEvent(message, sampleOffset);
-    });
+    scheduler.process(
+        numSamples,
+        [&](int sampleOffset, int note, bool isOn) {
+            const auto message =
+                isOn ? juce::MidiMessage::noteOn(1, note, 0.8f) : juce::MidiMessage::noteOff(1, note);
+            midiMessages.addEvent(message, sampleOffset);
+        },
+        [&](int sampleOffset, bool accent) { metronome.add(sampleOffset, accent); });
 
-    // All of it is played with Harmo's sound, and the same buffer goes out as MIDI (decision 17).
+    // All of it is played with Harmo's sound, and the same buffer goes out as MIDI (decision 17). The metronome's
+    // clicks are added to the sound only.
     buffer.clear();
     synth.renderNextBlock(buffer, midiMessages, 0, numSamples);
+    metronome.render(buffer.getArrayOfWritePointers(), buffer.getNumChannels(), numSamples);
 }
 
 bool HarmoProcessor::hasEditor() const

@@ -15,6 +15,45 @@ const juce::String stopText = juce::String::charToString(static_cast<juce::juce_
 
 // How often the window looks at which chord is sounding.
 constexpr int timerHz = 30;
+
+// The progression never takes more than this part of the middle's height, so what could come next stays in sight.
+constexpr float mostOfCenter = 0.55f;
+
+// A button that stays lit while it is on, like ♯ and ♭.
+void makeToggle(juce::TextButton& button, const juce::String& text, const juce::String& tooltip, bool on)
+{
+    button.setButtonText(text);
+    button.setTooltip(tooltip);
+    button.setClickingTogglesState(true);
+    button.setToggleState(on, juce::dontSendNotification);
+    button.setColour(juce::TextButton::buttonOnColourId, colours::forRole(harmo::Role::root).withAlpha(0.6f));
+    button.setWantsKeyboardFocus(false);
+}
+
+void makeLabel(juce::Label& label, const juce::String& text)
+{
+    label.setText(text, juce::dontSendNotification);
+    label.setColour(juce::Label::textColourId, colours::quiet);
+}
+
+// Places controls in a row, left to right, starting a new row when one doesn't fit. Gives the height they took.
+int flow(juce::Rectangle<int> area, const std::vector<std::pair<juce::Component*, int>>& items, int rowHeight)
+{
+    constexpr int gap = 6;
+    int x = area.getX();
+    int y = area.getY();
+    for (const auto& [component, width] : items)
+    {
+        if (x > area.getX() && x + width > area.getRight())
+        {
+            x = area.getX();
+            y += rowHeight + gap;
+        }
+        component->setBounds(x, y, width, rowHeight);
+        x += width + gap;
+    }
+    return y + rowHeight - area.getY();
+}
 } // namespace
 
 HarmoEditor::HarmoEditor(HarmoProcessor& processor)
@@ -25,8 +64,7 @@ HarmoEditor::HarmoEditor(HarmoProcessor& processor)
     // space bar.
     setWantsKeyboardFocus(true);
 
-    tonicLabel.setText("Tonic", juce::dontSendNotification);
-    tonicLabel.setColour(juce::Label::textColourId, colours::quiet);
+    makeLabel(tonicLabel, "Tonic");
     addAndMakeVisible(tonicLabel);
 
     // A new tonic moves the whole progression (decision 18).
@@ -38,8 +76,7 @@ HarmoEditor::HarmoEditor(HarmoProcessor& processor)
     tonicSelector.setWantsKeyboardFocus(false);
     addAndMakeVisible(tonicSelector);
 
-    scaleLabel.setText("Scale", juce::dontSendNotification);
-    scaleLabel.setColour(juce::Label::textColourId, colours::quiet);
+    makeLabel(scaleLabel, "Scale");
     addAndMakeVisible(scaleLabel);
 
     // The scale lights its notes on the circle and decides the chords of the keys 1 to 7; the progression stays.
@@ -72,11 +109,77 @@ HarmoEditor::HarmoEditor(HarmoProcessor& processor)
     sharpsButton.onClick = [this] { preferences->setAccidentals(harmo::Accidentals::sharps); };
     flatsButton.onClick = [this] { preferences->setAccidentals(harmo::Accidentals::flats); };
 
+    // How the progression plays (decision 20).
     playButton.setButtonText(playText);
     playButton.setTooltip("Play the progression, or stop it (space bar)");
     playButton.setWantsKeyboardFocus(false);
     playButton.onClick = [this] { playOrStop(); };
     addAndMakeVisible(playButton);
+
+    makeToggle(loopButton, "Loop", "Play the progression again and again until it is stopped", song.loop);
+    loopButton.onClick = [this] {
+        song.loop = loopButton.getToggleState();
+        sendTiming();
+    };
+    addAndMakeVisible(loopButton);
+
+    makeToggle(metronomeButton, "Metronome", "A click on each beat, louder on the first beat of the bar",
+               song.metronome);
+    metronomeButton.onClick = [this] {
+        song.metronome = metronomeButton.getToggleState();
+        sendTiming();
+    };
+    addAndMakeVisible(metronomeButton);
+
+    makeToggle(countInButton, "Count-in", "A bar of clicks before the progression starts", song.countIn);
+    countInButton.onClick = [this] { song.countIn = countInButton.getToggleState(); };
+    addAndMakeVisible(countInButton);
+
+    makeLabel(timeLabel, "Time");
+    addAndMakeVisible(timeLabel);
+
+    // A new time signature changes the bars; each chord keeps its beats. New chords last a bar of it.
+    for (size_t i = 0; i < harmo::timeSignatures().size(); ++i)
+        timeSelector.addItem(harmo::timeSignatures()[i].text(), static_cast<int>(i) + 1);
+    for (size_t i = 0; i < harmo::timeSignatures().size(); ++i)
+    {
+        if (harmo::timeSignatures()[i] == song.time)
+            timeSelector.setSelectedId(static_cast<int>(i) + 1, juce::dontSendNotification);
+    }
+    timeSelector.setTooltip("The time signature. In 6/8 the beat is the dotted quarter: two beats to a bar");
+    timeSelector.onChange = [this] {
+        song.time = harmo::timeSignatures()[static_cast<size_t>(timeSelector.getSelectedId() - 1)];
+        sendTiming();
+        showSong();
+    };
+    timeSelector.setWantsKeyboardFocus(false);
+    addAndMakeVisible(timeSelector);
+
+    makeLabel(bpmLabel, "BPM");
+    addAndMakeVisible(bpmLabel);
+
+    // Typed, or changed with its arrows or by dragging them up and down. A new tempo is heard from the next beat.
+    bpmSlider.setRange(harmo::Song::slowestBpm, harmo::Song::fastestBpm, 1.0);
+    bpmSlider.setValue(song.bpm, juce::dontSendNotification);
+    bpmSlider.setTextBoxStyle(juce::Slider::TextBoxLeft, false, 44, 28);
+    bpmSlider.setIncDecButtonsMode(juce::Slider::incDecButtonsDraggable_Vertical);
+    bpmSlider.onValueChange = [this] {
+        song.bpm = static_cast<int>(bpmSlider.getValue());
+        sendTiming();
+    };
+    bpmSlider.setWantsKeyboardFocus(false);
+    addAndMakeVisible(bpmSlider);
+
+    tapButton.setButtonText("Tap");
+    tapButton.setTooltip("Click in time, a few times, to set the BPM");
+    tapButton.setWantsKeyboardFocus(false);
+    tapButton.onClick = [this] {
+        const auto tempo = tapTempo.tap(juce::Time::getMillisecondCounterHiRes(), harmo::Song::slowestBpm,
+                                        harmo::Song::fastestBpm);
+        if (tempo)
+            bpmSlider.setValue(*tempo, juce::sendNotificationSync);
+    };
+    addAndMakeVisible(tapButton);
 
     // A chord clicked in the progression is selected and played; + adds a copy of it.
     progression.onSelect = [this] {
@@ -88,9 +191,11 @@ HarmoEditor::HarmoEditor(HarmoProcessor& processor)
         showSong();
         playSelected();
     };
-    progression.onMove = [this] { showSong(); };
-    progression.onRemove = [this] { showSong(); };
-    addAndMakeVisible(progression);
+    progression.onChange = [this] { showSong(); };
+    progressionView.setViewedComponent(&progression, false);
+    progressionView.setScrollBarsShown(true, false);
+    progressionView.setScrollBarThickness(8);
+    addAndMakeVisible(progressionView);
 
     // What could come next (decision 19): a click on a card adds it after the selected chord and plays it; a right
     // click only plays it.
@@ -123,12 +228,13 @@ HarmoEditor::HarmoEditor(HarmoProcessor& processor)
     addAndMakeVisible(shapes);
 
     preferences->addChangeListener(this);
+    sendTiming();
     showAccidentals();
-    showSong();
 
     setResizable(true, true);
-    setResizeLimits(900, 680, 2400, 2400);
-    setSize(1100, 780);
+    setResizeLimits(900, 700, 2400, 2400);
+    setSize(1100, 800);
+    showSong();
 
     startTimerHz(timerHz);
 }
@@ -150,10 +256,10 @@ void HarmoEditor::changeListenerCallback(juce::ChangeBroadcaster*)
 
 void HarmoEditor::timerCallback()
 {
-    const int playing = harmoProcessor.playingChord();
-    progression.setPlaying(playing);
+    progression.setPlaying(harmoProcessor.playingChord());
 
-    const bool stop = playing >= 0;
+    // Stop shows during the count-in too, when no chord sounds yet.
+    const bool stop = harmoProcessor.progressionRunning();
     if (stop != showingStop)
     {
         showingStop = stop;
@@ -165,36 +271,76 @@ void HarmoEditor::showSong()
 {
     circle.refresh();
     progression.refresh();
+    layOutCenter();
     nextChords.refresh();
     const auto* chord = song.selectedChord();
     shapes.showShape(chord != nullptr ? chord->shape : std::nullopt);
+
+    // Keeps the selected chord in sight when the progression scrolls.
+    const auto selected = progression.selectedBounds();
+    if (!selected.isEmpty())
+    {
+        const auto view = progressionView.getViewArea();
+        if (selected.getY() < view.getY() || selected.getBottom() > view.getBottom())
+            progressionView.setViewPosition(0, juce::jmax(0, selected.getY() - 16));
+    }
+
+    // While the progression plays, it goes on with the change from where it is (decision 20).
+    if (harmoProcessor.progressionRunning())
+    {
+        std::vector<std::vector<int>> chords;
+        std::vector<int> beats;
+        progressionNotes(chords, beats);
+        harmoProcessor.updateProgression(chords, beats);
+    }
 }
 
 void HarmoEditor::playSelected()
 {
+    if (harmoProcessor.progressionRunning())
+        return;
+
     auto* chord = song.selectedChord();
     if (chord != nullptr)
         harmoProcessor.playChord(harmo::voiceChord(song.tonic, chord->read()));
 }
 
+void HarmoEditor::progressionNotes(std::vector<std::vector<int>>& chords, std::vector<int>& beats)
+{
+    for (auto& chord : song.chords)
+    {
+        chords.push_back(harmo::voiceChord(song.tonic, chord.read()));
+        beats.push_back(chord.beats);
+    }
+}
+
 void HarmoEditor::playOrStop()
 {
-    if (harmoProcessor.playingChord() >= 0)
+    if (harmoProcessor.progressionRunning())
     {
         harmoProcessor.playChord({});
         return;
     }
 
     std::vector<std::vector<int>> chords;
-    for (auto& chord : song.chords)
-        chords.push_back(harmo::voiceChord(song.tonic, chord.read()));
-    if (!chords.empty())
-        harmoProcessor.playProgression(chords);
+    std::vector<int> beats;
+    progressionNotes(chords, beats);
+    if (chords.empty())
+        return;
+
+    sendTiming();
+    harmoProcessor.playProgression(chords, beats, song.countIn);
+}
+
+void HarmoEditor::sendTiming()
+{
+    harmoProcessor.setTiming(song.bpm, song.time.beatsPerBar(), song.loop, song.metronome);
 }
 
 bool HarmoEditor::keyPressed(const juce::KeyPress& key)
 {
     const int code = key.getKeyCode();
+    const auto character = key.getTextCharacter();
 
     // 1 to 7: the chord on that degree of the scale; with Shift, its seventh chord (decision 18).
     if (code >= '1' && code <= '7')
@@ -202,6 +348,14 @@ bool HarmoEditor::keyPressed(const juce::KeyPress& key)
         song.addDegree(code - '0', key.getModifiers().isShiftDown());
         showSong();
         playSelected();
+        return true;
+    }
+
+    // [ and ]: the selected chord a beat shorter or longer (decision 20).
+    if (character == '[' || character == ']' || code == '[' || code == ']')
+    {
+        song.changeSelectedLength(character == '[' || code == '[' ? -1 : 1);
+        showSong();
         return true;
     }
 
@@ -270,6 +424,23 @@ void HarmoEditor::paint(juce::Graphics& g)
     }
 }
 
+void HarmoEditor::layOutCenter()
+{
+    if (centerArea.isEmpty())
+        return;
+
+    // The progression as tall as its rows, up to part of the middle; past that it scrolls.
+    auto area = centerArea;
+    const int width = area.getWidth() - progressionView.getScrollBarThickness();
+    const int needed = progression.heightFor(width);
+    const int shown = juce::jmin(needed, static_cast<int>(static_cast<float>(area.getHeight()) * mostOfCenter));
+    progressionView.setBounds(area.removeFromTop(shown));
+    progression.setSize(width, needed);
+
+    area.removeFromTop(20);
+    nextChords.setBounds(area);
+}
+
 void HarmoEditor::resized()
 {
     auto area = getLocalBounds().reduced(16);
@@ -283,8 +454,6 @@ void HarmoEditor::resized()
     top.removeFromLeft(16);
     sharpsButton.setBounds(top.removeFromLeft(32));
     flatsButton.setBounds(top.removeFromLeft(32));
-    top.removeFromLeft(16);
-    playButton.setBounds(top.removeFromLeft(88));
 
     area.removeFromTop(16);
 
@@ -296,8 +465,20 @@ void HarmoEditor::resized()
     legendArea = side.removeFromBottom(24);
     circle.setBounds(side);
 
-    // The progression in the middle, and what could come next under it.
-    progression.setBounds(area.removeFromTop(88));
-    area.removeFromTop(20);
-    nextChords.setBounds(area);
+    // Over the progression, how it plays, in one row or two when the window is narrow.
+    const int controls = flow(area,
+                              {{&playButton, 72},
+                               {&loopButton, 50},
+                               {&metronomeButton, 88},
+                               {&countInButton, 76},
+                               {&timeLabel, 36},
+                               {&timeSelector, 64},
+                               {&bpmLabel, 34},
+                               {&bpmSlider, 96},
+                               {&tapButton, 40}},
+                              28);
+    area.removeFromTop(controls + 12);
+
+    centerArea = area;
+    layOutCenter();
 }

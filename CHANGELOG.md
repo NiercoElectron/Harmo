@@ -7,6 +7,10 @@ Every version of Harmo and what changed in it, newest first. The format follows
 
 ### Added
 
+- **Time**: the progression laid out in bars, four to a row like a chord chart, each chord as long as it lasts. Drag a
+  chord's right edge, or press **[** and **]**, to change its length a beat at a time. A time signature (4/4, 3/4, 2/4,
+  6/8), the BPM with **Tap** to set it in time, a **Loop** to hear it while you change it, a **Metronome** and a
+  **Count-in**.
 - **What could come next**: under the progression, cards with the chords that could follow the selected one, each with
   the name of its move: chords of the key (**ii → V**), secondary dominants (**V7/ii**), borrowed chords (**iv from
   minor**) and tritone substitutions (**subV7**). The mouse on a card says why the move works; a click adds

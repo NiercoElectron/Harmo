@@ -211,3 +211,67 @@ TEST_CASE("The x on a chord removes it, and the selected chord stays selected")
     song.remove(3);
     CHECK(song.chords.empty());
 }
+
+TEST_CASE("The beats of a bar: the quarter in 4/4, 3/4 and 2/4, the dotted quarter in 6/8")
+{
+    CHECK(TimeSignature{4, 4}.beatsPerBar() == 4);
+    CHECK(TimeSignature{3, 4}.beatsPerBar() == 3);
+    CHECK(TimeSignature{2, 4}.beatsPerBar() == 2);
+    CHECK(TimeSignature{6, 8}.beatsPerBar() == 2);
+    CHECK(TimeSignature{6, 8}.text() == "6/8");
+    CHECK(timeSignatures().size() == 4);
+}
+
+TEST_CASE("A new chord lasts a bar of the time signature, and a copy keeps its length")
+{
+    Song song;
+    song.addDegree(1, false);
+    CHECK(song.selectedChord()->beats == 4);
+
+    song.time = {3, 4};
+    song.addDegree(5, false);
+    CHECK(song.selectedChord()->beats == 3);
+
+    song.time = {6, 8};
+    song.addChord(9, {9, 0, 4});
+    CHECK(song.selectedChord()->beats == 2);
+
+    song.changeSelectedLength(3);
+    song.addCopy();
+    CHECK(song.selectedChord()->beats == 5);
+
+    // The chords already there keep their beats when the time signature changes.
+    CHECK(song.chords[0].beats == 4);
+}
+
+TEST_CASE("Where each chord starts, in beats")
+{
+    Song song;
+    song.addDegree(1, false);
+    song.addDegree(4, false);
+    song.addDegree(5, false);
+    song.setLength(1, 2);
+    CHECK(song.startBeat(0) == 0);
+    CHECK(song.startBeat(1) == 4);
+    CHECK(song.startBeat(2) == 6);
+    CHECK(song.totalBeats() == 10);
+}
+
+TEST_CASE("The keys [ and ] change the selected chord's length, from 1 to 16 beats")
+{
+    Song song;
+    song.addDegree(1, false);
+    song.changeSelectedLength(-1);
+    CHECK(song.selectedChord()->beats == 3);
+
+    song.changeSelectedLength(-10);
+    CHECK(song.selectedChord()->beats == Song::shortestChord);
+
+    song.changeSelectedLength(100);
+    CHECK(song.selectedChord()->beats == Song::longestChord);
+
+    // With nothing selected, nothing changes.
+    song.selected.reset();
+    song.changeSelectedLength(1);
+    CHECK(song.chords[0].beats == Song::longestChord);
+}

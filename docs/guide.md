@@ -3,6 +3,7 @@
 What each part of Harmo does, and its shortcuts. Every shortcut is also in the [table at the end](#all-shortcuts).
 
 - [The progression](#the-progression)
+- [Time and playing](#time-and-playing)
 - [What could come next](#what-could-come-next)
 - [The circle of intervals](#the-circle-of-intervals)
 - [Hearing the chord](#hearing-the-chord)
@@ -10,24 +11,42 @@ What each part of Harmo does, and its shortcuts. Every shortcut is also in the [
 
 ## The progression
 
-The progression is the middle of the window: the row of chords under the top bar, each with its name and its degree in
-the key. Everything else is there to build and change its chords: the suggestions under it, and the circle and the
+The progression is the middle of the window: its chords laid out in bars, four to a row like a chord chart, each with
+its name and its degree in the key. Everything else is there to build and change its chords: the suggestions under it, and the circle and the
 ready shapes on the right, which change the selected chord.
 
 - **Press 1 to 7** to add the chord on that degree of the scale: in C major, 1 is C, 2 is Dm, 5 is G. **With Shift**,
   its seventh chord: Shift+2 is Dm7, Shift+5 is G7. The new chord goes just after the selected one.
-- **+** at the end of the row adds a copy of the selected chord just after it, to change it on the circle.
+- **+** after the last chord adds a copy of the selected chord just after it, to change it on the circle.
 - **Click a chord** to select it and hear it; the circle then edits it. **← and →** select the chord before or after.
 - **Drag a chord** to move it; a blue line shows where it will land.
 - **The ×** in the corner of the chord under the mouse removes that chord. **Delete** (or Backspace) removes the
   selected chord.
-- **▶ Play**, or the **space bar**, plays the progression from the start, a bar of 4/4 at 90 BPM per chord, and lights
-  the chord sounding; press it again to stop.
 - **Scale**, next to the tonic, lights the scale's notes on the circle and decides the chords of 1 to 7: major,
   Dorian, Phrygian, Lydian, Mixolydian, minor or Locrian. The chords already in the progression stay as they are.
 - **A new tonic moves the whole progression**: Dm7 G7 Cmaj7 in C become Am7 D7 Gmaj7 in G.
 
 An empty progression is fine: the circle waits for + or 1 to 7.
+
+## Time and playing
+
+Over the progression are the controls of how it plays.
+
+- **▶ Play**, or the **space bar**, plays the progression from the start and lights the chord sounding; press it again
+  to stop.
+- **Each chord lasts its own number of beats**, a bar to start with. **Drag its right edge** (the mouse shows ↔ there)
+  to make it longer or shorter, a beat at a time, or press **[** and **]** for a beat less or more on the selected
+  chord. A chord lasts from 1 to 16 beats; one that goes past the end of a row goes on in the next one.
+- **Time** is the time signature: 4/4, 3/4, 2/4 or 6/8. In 6/8 the beat is the dotted quarter, two to a bar, as it is
+  usually counted. A new time signature changes the bars; the chords keep their beats, and new chords last a bar.
+- **BPM** is the tempo, from 30 to 300: type it, click − and +, or drag them up and down. **Tap**: click it in time a
+  few times and the BPM follows.
+- **Loop**, on to start with, plays the progression again and again until it is stopped.
+- **Metronome** clicks on each beat, louder on the first beat of the bar. **Count-in** plays a bar of clicks before the
+  progression starts, even with the metronome off.
+
+While it plays, keep building: a chord changed, added, moved or made longer, or a new tonic, is heard from where the
+progression is, without starting over. A new BPM is heard from the next beat.
 
 ## What could come next
 
@@ -84,8 +103,9 @@ The buttons under the circle are every chord Harmo knows, in groups: **Triads**,
 ## Hearing the chord
 
 Harmo plays the chord whenever it changes or is selected: a note clicked, a ready shape, another tonic, a chord added or
-clicked in the progression, a suggestion clicked or right clicked. **▶ Play**, or the **space bar**, plays the whole progression. The root sounds an octave down, as a bass, and the chord's notes together above middle C, with a
-soft electric piano; the notes die away by themselves.
+clicked in the progression, a suggestion clicked or right clicked; while the progression plays, a change is heard in
+it instead. **▶ Play**, or the **space bar**, plays the whole progression. The root sounds an octave down, as a bass,
+and the chord's notes together above middle C, with a soft electric piano; the notes die away by themselves.
 
 - **In the app**, the sound goes to the computer's speakers or headphones. **Options**, at the top left, chooses the
   sound card and a MIDI keyboard.
@@ -93,7 +113,8 @@ soft electric piano; the notes die away by themselves.
   play them with another instrument.
 - **A MIDI keyboard** plays with Harmo's sound too.
 
-In a DAW, the space bar may start the DAW's own playback instead; **▶ Play** always works.
+In a DAW, the space bar may start the DAW's own playback instead; **▶ Play** always works. Harmo keeps its own BPM
+there, not the DAW's, and its metronome is only heard: it doesn't go out as MIDI.
 
 ## All shortcuts
 
@@ -111,4 +132,6 @@ In a DAW, the space bar may start the DAW's own playback instead; **▶ Play** a
 | Delete or Backspace                  | Removes the selected chord       |
 | ← →                                  | Select the chord before or after |
 | Drag a chord                         | Moves it                         |
+| Drag a chord's right edge            | Makes it longer or shorter       |
+| [ and ]                              | A beat less or more              |
 | Space bar                            | Plays or stops the progression   |

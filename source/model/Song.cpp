@@ -25,6 +25,25 @@ std::optional<size_t> shapeOf(const CircleReading& reading)
 }
 } // namespace
 
+int TimeSignature::beatsPerBar() const
+{
+    // Compound time (6/8, 9/8, 12/8) counts dotted quarters, three eighths to a beat.
+    if (bottom == 8 && top % 3 == 0 && top > 3)
+        return top / 3;
+    return top;
+}
+
+std::string TimeSignature::text() const
+{
+    return std::to_string(top) + "/" + std::to_string(bottom);
+}
+
+const std::array<TimeSignature, 4>& timeSignatures()
+{
+    static const std::array<TimeSignature, 4> all{{{4, 4}, {3, 4}, {2, 4}, {6, 8}}};
+    return all;
+}
+
 std::vector<int> ProgressionChord::markedPoints() const
 {
     std::vector<int> points;
@@ -99,6 +118,7 @@ void Song::addChord(int root, const std::vector<int>& points)
         chord.marked[static_cast<size_t>(((point % 12) + 12) % 12)] = true;
     chord.root = {root, false};
     chord.shape = shapeOf(chord.read());
+    chord.beats = time.beatsPerBar();
 
     insert(chord);
 }
@@ -145,6 +165,31 @@ void Song::move(size_t from, size_t to)
         --to;
     chords.insert(chords.begin() + static_cast<std::ptrdiff_t>(to), chord);
     selected = to;
+}
+
+int Song::startBeat(size_t chord) const
+{
+    int beat = 0;
+    for (size_t i = 0; i < chord && i < chords.size(); ++i)
+        beat += chords[i].beats;
+    return beat;
+}
+
+int Song::totalBeats() const
+{
+    return startBeat(chords.size());
+}
+
+void Song::setLength(size_t chord, int beats)
+{
+    if (chord < chords.size())
+        chords[chord].beats = std::clamp(beats, shortestChord, longestChord);
+}
+
+void Song::changeSelectedLength(int beats)
+{
+    if (selected)
+        setLength(*selected, chords[*selected].beats + beats);
 }
 
 void Song::selectPrevious()

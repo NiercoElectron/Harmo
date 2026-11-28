@@ -48,7 +48,7 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
 ## 4. Time from the first version
 
 - **Date:** 2026-11-28
-- **Status:** planned
+- **Status:** adopted, built in [decision 20](#20-time-bars-and-the-loop)
 - **Decision:** time is part of the first version: a time signature (4/4, 3/4, 2/4, 6/8), BPM with a metronome, a
   length in beats for each chord, and the progression laid out in bars. A chord can last half a bar or several. Ways of
   playing the chords (strumming patterns, styles like bossa nova or baião) come later.
@@ -175,7 +175,7 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
 - **Date:** 2026-11-28
 - **Status:** adopted
 - **Decision:** the first part of Harmo is the circle (decision 2), on its own: no sound, no progression and no scale
-  yet. I chose each part from Claude's options, all of them its recommendations:
+  yet:
   - **The root is found by Harmo**: it tries the marked notes until one gives the chord a name, and keeps the root it
     had while that still gives a name. A **right click** makes a note the root by hand. The other option was the first
     note clicked.
@@ -227,7 +227,7 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
 - **Status:** adopted
 - **Decision:** the 21 chords Harmo knows are buttons in a column to the right of the circle, in groups: triads (maj,
   m, dim, aug, sus2, sus4, 5), sixths (6, m6), sevenths (7, maj7, m7, m(maj7), ø7, dim7, 7sus4) and ninths (add9,
-  m(add9), 9, maj9, m9). I chose each part from Claude's options:
+  m(add9), 9, maj9, m9).
   - **A shape goes on the chord's root**, or on the tonic when the circle is empty, in place of the notes that were
     there. One click when the root is already right. The other option was to choose the shape and then click its root.
   - **A right click carries the shape** to another note while its button is lit: Dm7, then a right click on F, is
@@ -252,7 +252,7 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
 
 - **Date:** 2026-11-28
 - **Status:** adopted
-- **Decision:** Harmo plays the chord on the circle. I chose each part from Claude's options:
+- **Decision:** Harmo plays the chord on the circle:
   - **The easiest sound for now**: a soft electric piano made by the code, with no recorded samples. Later, I want
     Harmo to be able to play through other instrument plugins (in the roadmap).
   - **It plays whenever the chord changes** (a note clicked, a ready shape, the tonic), and again with **▶ Play** or the
@@ -280,8 +280,7 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
 
 - **Date:** 2026-11-28
 - **Status:** adopted
-- **Decision:** a row of chords above the circle, which edits the chord selected in it. I chose each part from Claude's
-  options:
+- **Decision:** a row of chords above the circle, which edits the chord selected in it:
   - **This step brings the progression, the scale and the keys 1 to 7**; the time signature, the BPM, the length of
     each chord and the loop come in the next one. Until then ▶ Play gives each chord a bar of 4/4 at 90 BPM.
   - **The keys 1 to 7 add a triad, and with Shift its seventh chord**: in C major, 2 is Dm and Shift+2 is Dm7.
@@ -320,7 +319,7 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
 - **Status:** adopted
 - **Decision:** I put aside the idea of the circle as the center of Harmo. **The progression is the center**: it starts
   from a tonic and works in that key, and **each chord has suggestions of what could come next**. The circle becomes a
-  tool to change a chord. I chose each part from Claude's options:
+  tool to change a chord:
   - **The circle on the side**: the progression and its suggestions take the middle of the window; the circle, the key
     to its colours and the ready shapes go to a panel on the right, always there, editing the selected chord.
   - **The suggestions follow the selected chord**: a row of cards under the progression. A click adds a card just
@@ -328,8 +327,7 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
     only after the last chord was left out. At first the mouse resting on a card played it too; I had it taken out the
     same day, because it confused me, and asked for **a right click to play a card** without adding it. The tooltip
     says so.
-  - **A × in the corner of each chord**, shown on the chord under the mouse, removes it, besides Delete. Claude had
-    offered it or a right-click menu; I chose the ×. The selected chord stays selected, unless it is the one removed.
+  - **A × in the corner of each chord**, shown on the chord under the mouse, removes it, besides Delete. The selected chord stays selected, unless it is the one removed.
   - **Four kinds of suggestions**, all of them: chords of the key, secondary dominants, borrowed chords and tritone
     substitutions.
   - **Each card says its move** under the chord's name: `ii → V`, `V7/ii`, `iv from minor`, `subV7`. Grouping the
@@ -359,6 +357,54 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
   keeping the right chord selected. `WindowTests.cpp` presses the keys, checks that ii → V is the first
   card after Dm7, chooses subV7 (C#7) and saves a picture of the window.
 
+## 20. Time, bars and the loop
+
+- **Date:** 2026-11-28
+- **Status:** adopted
+- **Decision:** the progression has a time signature, a tempo and a length for each chord, and plays in a loop:
+  - **Rows of 4 bars**, like a chord chart: each chord is as wide as it lasts, the bar numbers are above, and a row
+    that fills up goes on in the next one, so the progression doesn't need to scroll sideways. A single scrolling row,
+    or blocks of the same size with the length written in them, were left out.
+  - **A chord's length is dragged by its right edge**, a beat at a time, **or changed with [ and ]** on the selected
+    chord. The shortest is a beat (half a beat is left for later), the longest 16 beats.
+  - **All four extras**: a **Loop** button (on to start with), a **Metronome** button (a click on each beat, louder on
+    the first of the bar), a **Count-in** button (a bar of clicks before the progression starts) and **Tap** to set the
+    BPM by clicking in time.
+  - **In 6/8 the BPM counts the dotted quarter**: two beats to a bar, as musicians count it. Counting the eighth was
+    left out.
+- **Chosen by Claude, and told to me:**
+  - The time signatures are 4/4, 3/4, 2/4 and 6/8, as decision 4 says, and the BPM goes from 30 to 300, 90 to start.
+  - A new chord lasts a bar of the time signature; + copies the length too.
+  - A new time signature changes the bars, not the chords: each keeps its beats.
+  - The controls of time sit in a row over the progression, ▶ Play with them; the tonic, the scale, ♯ and ♭ stay at
+    the top.
+  - While the progression plays, a change to it (a chord edited, added, made longer, a new tonic) is heard from where
+    it is, without starting over; a chord changed while it sounds is heard at once. Clicking a chord then selects it
+    without stopping the progression. A right click on a suggestion still plays it alone, which stops the progression.
+  - Tap takes the average of the last 5 taps, and a pause of more than 2 seconds starts over.
+  - In a DAW, Harmo keeps its own tempo, and its metronome doesn't go out as MIDI. Following the DAW's tempo is an
+    open question.
+- **Why:** without time, a progression doesn't sound like music (decision 4); the loop lets me change it while I hear
+  it.
+- **How:** the song keeps the time signature, the BPM, the switches and each chord's beats
+  ([Song.h](../source/model/Song.h)). The sound counts in beats ([ChordScheduler.h](../source/audio/ChordScheduler.h)):
+  the tempo is read on every block of sound, so a new BPM is heard from the next beat, and the window sends the
+  progression again after each change. The click is a short sine that dies away
+  ([Metronome.h](../source/audio/Metronome.h)), added to Harmo's sound only. Tap tempo is
+  [TapTempo.h](../source/model/TapTempo.h). The rows are drawn by [ProgressionStrip.cpp](../source/plugin/ProgressionStrip.cpp),
+  inside a part of the window that scrolls up and down when they don't fit; this replaces the narrowing chords of
+  decision 18.
+- **Checked (2026-11-28):** 115 tests pass. `ChordSchedulerTests.cpp` checks chords of 1 and 2 beats at the right
+  sample, the end without the loop and the start again with it, an empty chord as silence, the metronome's accents in
+  3/4 and on each time round, no clicks without it, the count-in before the first chord, a new tempo from the next
+  beat, and changes while it plays (a changed chord heard at once, an unchanged one left alone, a shorter progression
+  going back to its start). `MetronomeTests.cpp` checks where a click starts, that it ends within 30 ms, goes on into
+  the next block and is louder on the first beat. `TapTempoTests.cpp` checks the average, a long pause and the limits.
+  `SongTests.cpp` checks the beats of each time signature (2 in 6/8), a new chord a bar long, the start of each chord in
+  beats and [ and ] between 1 and 16. `SoundTests.cpp` plays as a DAW would: chords of 4 beats at 120 BPM, the loop,
+  the metronome heard but not sent as MIDI, and the count-in. `WindowTests.cpp` presses [ and ] and saves a picture
+  with Dm7 and C#7 sharing the third bar.
+
 ## Open questions
 
 - **Which instruments first:** guitar and piano, or another one (cavaquinho, bass…)?
@@ -367,8 +413,9 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
 - **Getting a progression out of Harmo:** text, MIDI for other music apps, a printed chord chart? (Audio is in
   decision 8.)
 - **Recording audio:** one track (a sketch) or several (voice, guitar, percussion)? And in which version?
-- **Shortest length of a chord:** is half a beat enough?
+- **Shortest length of a chord:** a beat for now ([decision 20](#20-time-bars-and-the-loop)); half a beat later?
 - **Changing the time signature or the BPM** in the middle of a song.
+- **In a DAW:** follow the DAW's tempo and its play button, instead of Harmo's own?
 - **The file:** is `.harmo` a good name, and should the file keep a history of versions?
 - **Languages:** the interface in English with translations, like Lydia, or another way?
 - **Error codes:** `HRM-` and a number, like `LYD-` in Lydia?

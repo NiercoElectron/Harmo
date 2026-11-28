@@ -80,8 +80,21 @@ TEST_CASE("The keys build a progression in the window")
         REQUIRE_FALSE(suggestions.current().empty());
         CHECK(suggestions.current().front().root == 0);
 
+        // [ twice: C#7 lasts 2 beats; then Dm7 too, so they share a bar (decision 20).
+        press(window, '[');
+        press(window, '[');
         press(window, juce::KeyPress::leftKey);
         CHECK(processor.getSong().selected == 2);
+        press(window, '[');
+        press(window, '[');
+        CHECK(processor.getSong().chords[2].beats == 2);
+        CHECK(processor.getSong().chords[3].beats == 2);
+        CHECK(processor.getSong().totalBeats() == 16);
+
+        // ] makes it longer again, and [ never below a beat.
+        press(window, ']');
+        CHECK(processor.getSong().chords[2].beats == 3);
+        press(window, '[');
 
         // Saved for a person to look at; the test doesn't judge the picture.
         const auto folder = juce::File::getSpecialLocation(juce::File::currentExecutableFile)
