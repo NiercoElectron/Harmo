@@ -405,6 +405,41 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
   the metronome heard but not sent as MIDI, and the count-in. `WindowTests.cpp` presses [ and ] and saves a picture
   with Dm7 and C#7 sharing the third bar.
 
+## 21. The key can change in the middle
+
+- **Date:** 2026-11-28
+- **Status:** adopted
+- **Decision:** a song can change key in the middle, like "Mel na Boca", in A minor in the verse and A major in the
+  chorus:
+  - **Key changes are marks**, as in a score: a change starts at a chord and holds until the next one. Parts with names
+    (verse, chorus) or a scale on every chord were left out.
+  - **The scale and the tonic can both change**: a new mode (A minor to A major) or another key (A major to B major).
+    A new tonic for the song still moves everything, the changes too.
+  - **The Tonic and Scale selectors show the selected chord's key**; choosing there starts a change at that chord, and
+    on the first chord changes the song's key. A mark over the chord names the key, and its × takes the change away.
+  - From a change on, the keys 1 to 7, the degrees, the circle and the suggestions follow the new key.
+- **Chosen by Claude, and told to me:**
+  - Each chord is counted from the tonic of its own key, so a new tonic at a change moves the chords in that key, as
+    the song's tonic moves the whole progression. A new scale doesn't change them.
+  - A change to the key the chord was already in is taken away.
+  - A chord added after another takes its key; + doesn't copy a key change.
+  - Removing the chord where a key starts hands the change to the next chord; on the first chord, the change becomes
+    the song's key.
+  - A chord dragged into another key keeps its notes, counted again from its new tonic.
+  - The song's key is marked over the first chord only when there is a change somewhere.
+- **Why:** many songs change between minor and major, or modulate. With one key for the whole song, the keys 1 to 7
+  gave the wrong chords (Bm7 for Bø7 in A minor) and the degrees and suggestions were read in the wrong key.
+- **How:** a chord can carry a key change, its tonic as semitones above the song's tonic and its scale
+  ([Song.h](../source/model/Song.h)); the key of each chord is worked out from the last change before it. The circle,
+  the progression, the suggestions and the sound read each chord in its own key. The marks are drawn by
+  [ProgressionStrip.cpp](../source/plugin/ProgressionStrip.cpp). The file gets an optional `key` on a chord
+  ([file-format.md](file-format.md)).
+- **Checked (2026-11-28):** 124 tests pass. `SongTests.cpp` checks A minor then A major (Shift+2 is Bø7, then Bm7), a
+  new tonic at a change moving only its chords and the song's tonic moving all of them, a change to the same key taken
+  away, the ×, a removed chord handing its change on, the first chord's change becoming the song's key, a chord dragged
+  into another key keeping its notes, and copies not copying changes. `WindowTests.cpp` builds Am7 Dm7 Bø7 Em7 | F#m7
+  C#m7 Bm7 with A major from F#m7, checks that the suggestions after Bm7 are read in A major, and saves a picture.
+
 ## Open questions
 
 - **Which instruments first:** guitar and piano, or another one (cavaquinho, bass…)?

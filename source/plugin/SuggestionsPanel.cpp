@@ -40,7 +40,7 @@ void SuggestionsPanel::refresh()
     {
         // Reading a copy, so working out suggestions never changes the song.
         auto copy = *chord;
-        suggestions = harmo::suggestNext(song.mode, copy.read());
+        suggestions = harmo::suggestNext(song.selectedKey().mode, copy.read());
     }
 
     hovered = -1;
@@ -73,7 +73,7 @@ void SuggestionsPanel::paint(juce::Graphics& g)
     const auto titleArea = getLocalBounds().removeFromTop(titleHeight - 6);
 
     auto copy = song.selectedChord() != nullptr ? *song.selectedChord() : harmo::ProgressionChord{};
-    const auto selected = harmo::describeChord(song.tonic, copy.read(), accidentals);
+    const auto selected = harmo::describeChord(song.selectedKey().tonic, copy.read(), accidentals);
 
     g.setFont(juce::FontOptions(14.0f, juce::Font::bold));
     g.setColour(colours::quiet);
@@ -99,7 +99,7 @@ void SuggestionsPanel::paint(juce::Graphics& g)
         g.setColour(isHovered ? colours::forRole(harmo::Role::root) : colours::ring);
         g.drawRoundedRectangle(area, 8.0f, isHovered ? 2.0f : 1.0f);
 
-        const auto name = harmo::describeChord(song.tonic, readSuggestion(suggestions[i]), accidentals).name;
+        const auto name = harmo::describeChord(song.selectedKey().tonic, readSuggestion(suggestions[i]), accidentals).name;
         g.setColour(colours::text);
         g.setFont(juce::FontOptions(18.0f, juce::Font::bold));
         g.drawFittedText(fromStd(name), area.removeFromTop(area.getHeight() * 0.58f).toNearestInt(),

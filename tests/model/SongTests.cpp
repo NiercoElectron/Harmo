@@ -14,11 +14,11 @@ namespace
 std::string names(Song& song)
 {
     std::string text;
-    for (auto& chord : song.chords)
+    for (size_t i = 0; i < song.chords.size(); ++i)
     {
         if (!text.empty())
             text += " ";
-        const auto name = describeChord(song.tonic, chord.read(), Accidentals::sharps).name;
+        const auto name = describeChord(song.keyAt(i).tonic, song.chords[i].read(), Accidentals::sharps).name;
         text += name.empty() ? "-" : name;
     }
     return text;
@@ -274,4 +274,137 @@ TEST_CASE("The keys [ and ] change the selected chord's length, from 1 to 16 bea
     song.selected.reset();
     song.changeSelectedLength(1);
     CHECK(song.chords[0].beats == Song::longestChord);
+}
+
+TEST_CASE("A key change holds from its chord on: A minor, then A major")
+{
+    Song song;
+    song.tonic = 9;
+    song.mode = Mode::minor;
+    song.addDegree(1, true);
+    song.addDegree(2, true);
+    CHECK(names(song) == "Am7 Bø7");
+
+    // From the second chord, A major: the chords already there stay, the keys follow the new scale.
+    song.setKey({9, Mode::major});
+    CHECK(song.keyAt(0) == Key{9, Mode::minor});
+    CHECK(song.keyAt(1) == Key{9, Mode::major});
+    CHECK(names(song) == "Am7 Bø7");
+
+    song.addDegree(1, true);
+    song.addDegree(2, true);
+    CHECK(names(song) == "Am7 Bø7 Amaj7 Bm7");
+    CHECK(song.selectedKey() == Key{9, Mode::major});
+
+    // The song's own key is still A minor.
+    CHECK(song.tonic == 9);
+    CHECK(song.mode == Mode::minor);
+}
+
+TEST_CASE("A new tonic at a chord moves the chords in that key, and the song's tonic moves them all")
+{
+    Song song;
+    song.addDegree(1, false);
+    song.addDegree(4, false);
+    song.addDegree(5, false);
+    CHECK(names(song) == "C F G");
+
+    // From F on, D major: F and G keep their places in the key (IV and V), so they become G and A.
+    song.selected = 1;
+    song.setKey({2, Mode::major});
+    CHECK(names(song) == "C G A");
+    CHECK(song.keyAt(2) == Key{2, Mode::major});
+
+    // The first chord's key is the song's: everything moves up a step, the change too.
+    song.selected = 0;
+    song.setKey({2, Mode::major});
+    CHECK(names(song) == "D A B");
+    CHECK(song.keyAt(1) == Key{4, Mode::major});
+}
+
+TEST_CASE("A change to the key a chord was already in is taken away")
+{
+    Song song;
+    song.addDegree(1, false);
+    song.addDegree(5, false);
+    song.setKey({0, Mode::minor});
+    CHECK(song.chords[1].keyChange.has_value());
+
+    song.setKey({0, Mode::major});
+    CHECK_FALSE(song.chords[1].keyChange.has_value());
+}
+
+TEST_CASE("The x on a key change gives the chords after it the key before it")
+{
+    Song song;
+    song.addDegree(1, false);
+    song.addDegree(5, false);
+    song.setKey({2, Mode::major});
+    CHECK(names(song) == "C A");
+
+    song.removeKeyChange(1);
+    CHECK(names(song) == "C G");
+    CHECK(song.keyAt(1) == Key{0, Mode::major});
+}
+
+TEST_CASE("A chord removed with a key change hands it to the next chord")
+{
+    Song song;
+    song.addDegree(1, false);
+    song.addDegree(4, false);
+    song.addDegree(5, false);
+    song.selected = 1;
+    song.setKey({2, Mode::major});
+    CHECK(names(song) == "C G A");
+
+    song.removeSelected();
+    CHECK(names(song) == "C A");
+    CHECK(song.keyAt(1) == Key{2, Mode::major});
+}
+
+TEST_CASE("Removing the first chord makes the next key change the song's key")
+{
+    Song song;
+    song.addDegree(1, false);
+    song.addDegree(5, false);
+    song.setKey({2, Mode::minor});
+    CHECK(names(song) == "C A");
+
+    // The chord keeps its notes when only the scale changes: A, now in D minor.
+    song.remove(0);
+    CHECK(names(song) == "A");
+    CHECK(song.tonic == 2);
+    CHECK(song.mode == Mode::minor);
+    CHECK_FALSE(song.chords[0].keyChange.has_value());
+}
+
+TEST_CASE("A chord dragged into another key sounds the same")
+{
+    Song song;
+    song.addDegree(1, false);
+    song.addDegree(4, false);
+    song.addDegree(5, false);
+    song.selected = 1;
+    song.setKey({2, Mode::major});
+    CHECK(names(song) == "C G A");
+
+    // A, from the D major part, dragged to the start, in C major: still A.
+    song.move(2, 0);
+    CHECK(names(song) == "A C G");
+    CHECK(song.keyAt(0) == Key{0, Mode::major});
+    CHECK(song.keyAt(2) == Key{2, Mode::major});
+}
+
+TEST_CASE("A copy, and a chord added after a key change, join its key without a change of their own")
+{
+    Song song;
+    song.addDegree(1, false);
+    song.addDegree(4, false);
+    song.setKey({2, Mode::major});
+    song.addCopy();
+    song.addDegree(5, false);
+    CHECK(names(song) == "C G G A");
+    CHECK(song.chords[1].keyChange.has_value());
+    CHECK_FALSE(song.chords[2].keyChange.has_value());
+    CHECK_FALSE(song.chords[3].keyChange.has_value());
 }

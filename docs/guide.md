@@ -24,9 +24,26 @@ ready shapes on the right, which change the selected chord.
   selected chord.
 - **Scale**, next to the tonic, lights the scale's notes on the circle and decides the chords of 1 to 7: major,
   Dorian, Phrygian, Lydian, Mixolydian, minor or Locrian. The chords already in the progression stay as they are.
-- **A new tonic moves the whole progression**: Dm7 G7 Cmaj7 in C become Am7 D7 Gmaj7 in G.
+- **Tonic** and **Scale** show the key of the selected chord. With the first chord selected, or an empty progression,
+  they are the song's key, and **a new tonic moves the whole progression**: Dm7 G7 Cmaj7 in C become Am7 D7 Gmaj7 in
+  G.
 
 An empty progression is fine: the circle waits for + or 1 to 7.
+
+### The key changing in the middle
+
+A song can change scale, from A minor in the verse to A major in the chorus, or move to another key. Select the chord
+where the change starts, and choose its **Tonic** or **Scale**: the new key holds from that chord until the next
+change.
+
+- **A mark over the chord** names the new key, like **A major**, and the song's key is marked over the first chord.
+  The **×** on a mark takes the change away.
+- From the change on, **1 to 7**, the degrees, the circle and **what could come next** follow the new key: in A minor
+  Shift+2 is Bø7, in A major it is Bm7.
+- A new scale doesn't change the chords already there. **A new tonic moves the chords in that key**, as it moves the
+  whole progression on the first chord.
+- A chord added after a chord takes its key, and a chord dragged into another key keeps its notes. Removing the chord
+  where a key starts hands the change to the chord after it.
 
 ## Time and playing
 
@@ -72,7 +89,8 @@ semitone per step going clockwise. Outside each point is its interval from the t
 Intervals are named by their kind and number: **R** is the root, **m** minor, **M** major, **P** perfect, **d**
 diminished and **A** augmented. Around the circle they are R, m2, M2, m3, M3, P4, d5, P5, m6, M6, m7, M7.
 
-- **Choose the tonic** with **Tonic**, at the top left. The circle turns to the new key and the chord follows.
+- **The tonic** is the selected chord's key, chosen with **Tonic** at the top left. In a new key the circle turns to
+  it, and the chord follows.
 - **♯ or ♭** next to it writes the notes with sharps (C#, D#, F#) or flats (Db, Eb, Gb). Harmo remembers the choice on
   your computer, for every song, in the app and in the plugin. Degrees keep their flats, as they are taught: bVII.
 - **Click a note** to mark it, and again to unmark it. Anywhere near the point works, its labels too.

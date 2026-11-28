@@ -121,7 +121,7 @@ void CircleComponent::paint(juce::Graphics& g)
     const auto accidentals = preferences.accidentals();
 
     // A point's note, by its plain name with the sharps or flats the person prefers (decision 15).
-    const auto noteName = [&](int point) { return fromStd(harmo::plainNote(song.tonic + point, accidentals).name()); };
+    const auto noteName = [&](int point) { return fromStd(harmo::plainNote(song.selectedKey().tonic + point, accidentals).name()); };
 
     g.setColour(colours::ring);
     g.drawEllipse(juce::Rectangle<float>(radius * 2.0f, radius * 2.0f).withCentre(middle), 1.5f);
@@ -149,7 +149,7 @@ void CircleComponent::paint(juce::Graphics& g)
         const auto place = placeOf(point, radius);
 
         // The notes of the scale are lit; the others are faint (decision 18).
-        const bool inScale = harmo::inScale(song.mode, point);
+        const bool inScale = harmo::inScale(song.selectedKey().mode, point);
 
         if (note != nullptr)
         {
@@ -217,7 +217,7 @@ void CircleComponent::paint(juce::Graphics& g)
         return;
     }
 
-    const auto description = harmo::describeChord(song.tonic, reading, accidentals);
+    const auto description = harmo::describeChord(song.selectedKey().tonic, reading, accidentals);
     const auto subtitle = description.degree.empty()
                               ? (reading.notes.size() > 1 ? juce::String("No name for these notes yet") : juce::String())
                               : fromStd(description.degree) + " in " + noteName(0);

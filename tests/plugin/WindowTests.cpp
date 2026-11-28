@@ -15,11 +15,11 @@ namespace
 std::string names(harmo::Song& song)
 {
     std::string text;
-    for (auto& chord : song.chords)
+    for (size_t i = 0; i < song.chords.size(); ++i)
     {
         if (!text.empty())
             text += " ";
-        text += harmo::describeChord(song.tonic, chord.read(), harmo::Accidentals::sharps).name;
+        text += harmo::describeChord(song.keyAt(i).tonic, song.chords[i].read(), harmo::Accidentals::sharps).name;
     }
     return text;
 }
@@ -172,5 +172,62 @@ TEST_CASE("A right click on a suggestion plays it, and a click adds it")
         panel->mouseDown(clickAt(*panel, firstCard, false));
         CHECK(heard == 1);
         CHECK(names(processor.getSong()) == "Dm7 G7");
+    }
+}
+
+TEST_CASE("The key changes in the middle: A minor, then A major")
+{
+    juce::ScopedJuceInitialiser_GUI juce;
+    HarmoProcessor processor;
+    auto& song = processor.getSong();
+    song.tonic = 9;
+    song.mode = harmo::Mode::minor;
+    {
+        HarmoEditor editor(processor);
+        auto& window = static_cast<juce::Component&>(editor);
+
+        // In A minor, Shift+2 is the half-diminished chord (written with its UTF-8 bytes: this file isn't compiled as
+        // UTF-8).
+        press(window, '1', true);
+        press(window, '4', true);
+        press(window, '2', true);
+        press(window, '5', true);
+        CHECK(names(song) == "Am7 Dm7 B\xC3\xB8" "7 Em7");
+
+        // A chord, then A major from it on: the chords after it follow A major.
+        press(window, '1', true);
+        song.setKey({9, harmo::Mode::major});
+        press(window, '6', true);
+        press(window, '3', true);
+        press(window, '2', true);
+        CHECK(names(song) == "Am7 Dm7 B\xC3\xB8" "7 Em7 Am7 F#m7 C#m7 Bm7");
+        CHECK(song.keyAt(3) == harmo::Key{9, harmo::Mode::minor});
+        CHECK(song.keyAt(7) == harmo::Key{9, harmo::Mode::major});
+
+        // The Am7 that started A major goes away; F#m7 starts it now.
+        song.selected = 4;
+        press(window, juce::KeyPress::deleteKey);
+        CHECK(names(song) == "Am7 Dm7 B\xC3\xB8" "7 Em7 F#m7 C#m7 Bm7");
+        CHECK(song.chords[4].keyChange.has_value());
+
+        // What could come next follows the selected chord's key: after Bm7 in A major, E7 comes first.
+        press(window, juce::KeyPress::rightKey);
+        press(window, juce::KeyPress::rightKey);
+        CHECK(song.selected == 6);
+        auto* panel = suggestionsOf(window);
+        REQUIRE(panel != nullptr);
+        REQUIRE_FALSE(panel->current().empty());
+        CHECK(panel->current().front().root == 7);
+
+        const auto folder = juce::File::getSpecialLocation(juce::File::currentExecutableFile)
+                                .getParentDirectory()
+                                .getParentDirectory()
+                                .getChildFile("test-output");
+        folder.createDirectory();
+        const auto picture = editor.createComponentSnapshot(editor.getLocalBounds());
+        juce::FileOutputStream stream(folder.getChildFile("window-keys.png"));
+        stream.setPosition(0);
+        stream.truncate();
+        juce::PNGImageFormat().writeImageToStream(picture, stream);
     }
 }

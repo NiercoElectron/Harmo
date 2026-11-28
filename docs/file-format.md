@@ -83,7 +83,8 @@ F/A at 96 BPM.
 | `time`                     | The time signature as `[beats, note value]`, the BPM and the swing    | A part can have its own                             |
 | `instruments`              | Each instrument's tuning in MIDI notes, its frets or its range        | One model for every string instrument               |
 | `sections[].chords[]`      | The chords of a part, in the order they are played                    |                                                     |
-| `root`                     | The root of the chord, as an interval from the tonic (`"2"`, `"b7"`)  |                                                     |
+| `key` (optional)           | A new key from this chord on, until the next one: `tonic` and `scale` | Like the song's `key` (decision 21)                 |
+| `root`                     | The root of the chord, as an interval from the tonic of its key       | `"2"`, `"b7"`                                       |
 | `intervals`                | The notes of the chord, as intervals from its root                    | What the chord is; its name is worked out from them |
 | `symbol` (optional)        | A name chosen by hand                                                 | To call a chord C6 instead of Am7/C                 |
 | `bass` (optional)          | The bass note, as an interval from the root                           | Inversions and slash chords                         |

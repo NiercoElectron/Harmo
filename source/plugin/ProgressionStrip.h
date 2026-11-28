@@ -4,7 +4,8 @@
 //
 // A click selects a chord (the circle then edits it); dragging a chord moves it; dragging its right edge makes it
 // longer or shorter, a beat at a time; the × in the corner of the chord under the mouse removes it; the chord sounding
-// while the progression plays is lit. It is as tall as its rows, and the window scrolls it when it has more rows than
+// while the progression plays is lit. Where the key changes (decision 21), a mark over the chord names the new key, with
+// a × that takes the change away. It is as tall as its rows, and the window scrolls it when it has more rows than
 // fit.
 
 #pragma once
@@ -29,7 +30,8 @@ public:
     // The + was clicked.
     std::function<void()> onAdd;
 
-    // A chord was dragged to another place, made longer or shorter, or removed with its ×.
+    // A chord was dragged to another place, made longer or shorter, or removed with its ×, or a key change was taken
+    // away.
     std::function<void()> onChange;
 
     // Lights the chord sounding in the progression, or none with -1.
@@ -62,6 +64,21 @@ private:
         bool first = true;
         bool last = true;
     };
+
+    // A key's mark over the chord it starts on: the song's key over the first chord when the key changes somewhere,
+    // and each change, which has a × to take it away.
+    struct KeyMark
+    {
+        size_t chord = 0;
+        juce::String text;
+        juce::Rectangle<float> area;
+        bool removable = false;
+    };
+
+    std::vector<KeyMark> keyMarks() const;
+
+    // The × of a key change's mark.
+    static juce::Rectangle<float> crossOf(const KeyMark& mark);
 
     int beatsPerRow() const;
     float beatWidth(int width) const;

@@ -1,5 +1,6 @@
-// Harmo's window, the same in the app and inside a DAW, drawn with JUCE (decision 11). At the top, the tonic, the
-// scale and the choice of sharps or flats (decision 15). The progression is the center (decision 19): over it, how it
+// Harmo's window, the same in the app and inside a DAW, drawn with JUCE (decision 11). At the top, the key of the
+// selected chord, its tonic and scale, which can change in the middle of the song (decision 21), and the choice of
+// sharps or flats (decision 15). The progression is the center (decision 19): over it, how it
 // plays (▶ Play, the loop, the metronome, the count-in, the time signature, the BPM and tap tempo, decision 20); then
 // its chords in rows of 4 bars (decisions 18 and 20) and, under them, what could come next. On the side, the tools to
 // change the selected chord: the circle of intervals (decision 14), the key to its colours and the ready shapes

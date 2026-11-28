@@ -83,6 +83,16 @@ void ProgressionChord::placeShape(size_t shapeIndex, int rootPoint)
     shape = shapeIndex;
 }
 
+void ProgressionChord::transpose(int semitones)
+{
+    std::array<bool, 12> moved{};
+    for (int point = 0; point < 12; ++point)
+        moved[static_cast<size_t>(((point + semitones) % 12 + 12) % 12)] = marked[static_cast<size_t>(point)];
+    marked = moved;
+    if (root.point)
+        root.point = ((*root.point + semitones) % 12 + 12) % 12;
+}
+
 ProgressionChord* Song::selectedChord()
 {
     if (!selected || *selected >= chords.size())
@@ -90,8 +100,78 @@ ProgressionChord* Song::selectedChord()
     return &chords[*selected];
 }
 
+Key Song::keyAt(size_t chord) const
+{
+    Key key{tonic, mode};
+    for (size_t i = 0; i < chords.size() && i <= chord; ++i)
+    {
+        if (const auto& change = chords[i].keyChange)
+            key = {(tonic + change->shift) % 12, change->mode};
+    }
+    return key;
+}
+
+Key Song::selectedKey() const
+{
+    return keyAt(selected ? *selected : chords.size());
+}
+
+void Song::setKey(Key key)
+{
+    key.tonic = ((key.tonic % 12) + 12) % 12;
+
+    // The song's own key: every chord and every change is counted from it, so all of them move.
+    if (!selected || *selected == 0 || *selected >= chords.size())
+    {
+        tonic = key.tonic;
+        mode = key.mode;
+        return;
+    }
+
+    auto& chord = chords[*selected];
+    chord.keyChange = KeyChange{((key.tonic - tonic) % 12 + 12) % 12, key.mode};
+
+    // A change to the key the chord was already in is no change.
+    if (keyAt(*selected - 1) == key)
+        chord.keyChange.reset();
+}
+
+void Song::removeKeyChange(size_t chord)
+{
+    if (chord < chords.size())
+        chords[chord].keyChange.reset();
+}
+
+void Song::handOnKeyChange(size_t chord)
+{
+    auto& change = chords[chord].keyChange;
+    if (change && chord + 1 < chords.size() && !chords[chord + 1].keyChange)
+        chords[chord + 1].keyChange = change;
+    change.reset();
+}
+
+void Song::keepFirstKeyInSong()
+{
+    if (chords.empty() || !chords.front().keyChange)
+        return;
+
+    // The song starts in the first change's key; the other changes are counted again from the new tonic.
+    const auto first = *chords.front().keyChange;
+    chords.front().keyChange.reset();
+    tonic = (tonic + first.shift) % 12;
+    mode = first.mode;
+    for (auto& chord : chords)
+    {
+        if (chord.keyChange)
+            chord.keyChange->shift = ((chord.keyChange->shift - first.shift) % 12 + 12) % 12;
+    }
+}
+
 void Song::insert(ProgressionChord chord)
 {
+    // A new chord joins the key of the chord before it; a copy doesn't copy a key change.
+    chord.keyChange.reset();
+
     const size_t place = selected ? std::min(*selected + 1, chords.size()) : chords.size();
     chords.insert(chords.begin() + static_cast<std::ptrdiff_t>(place), chord);
     selected = place;
@@ -107,7 +187,7 @@ void Song::addCopy()
 
 void Song::addDegree(int degree, bool withSeventh)
 {
-    const auto diatonic = diatonicChord(mode, degree, withSeventh);
+    const auto diatonic = diatonicChord(selectedKey().mode, degree, withSeventh);
     addChord(diatonic.root, diatonic.points);
 }
 
@@ -128,7 +208,9 @@ void Song::removeSelected()
     if (!selectedChord())
         return;
 
+    handOnKeyChange(*selected);
     chords.erase(chords.begin() + static_cast<std::ptrdiff_t>(*selected));
+    keepFirstKeyInSong();
     if (chords.empty())
         selected.reset();
     else if (*selected >= chords.size())
@@ -145,7 +227,9 @@ void Song::remove(size_t chord)
         return;
     }
 
+    handOnKeyChange(chord);
     chords.erase(chords.begin() + static_cast<std::ptrdiff_t>(chord));
+    keepFirstKeyInSong();
 
     // The chords after the one removed moved back by one, the selected one too.
     if (selected && *selected > chord)
@@ -157,6 +241,9 @@ void Song::move(size_t from, size_t to)
     if (from >= chords.size() || to > chords.size())
         return;
 
+    // A moved chord sounds the same in its new place, even in another key; a key change it started stays where it was.
+    const int oldTonic = keyAt(from).tonic;
+    handOnKeyChange(from);
     const auto chord = chords[from];
     chords.erase(chords.begin() + static_cast<std::ptrdiff_t>(from));
 
@@ -164,6 +251,8 @@ void Song::move(size_t from, size_t to)
     if (to > from)
         --to;
     chords.insert(chords.begin() + static_cast<std::ptrdiff_t>(to), chord);
+    keepFirstKeyInSong();
+    chords[to].transpose(oldTonic - keyAt(to).tonic);
     selected = to;
 }
 

@@ -67,9 +67,10 @@ HarmoEditor::HarmoEditor(HarmoProcessor& processor)
     makeLabel(tonicLabel, "Tonic");
     addAndMakeVisible(tonicLabel);
 
-    // A new tonic moves the whole progression (decision 18).
+    // The tonic and the scale are the selected chord's key: changing them starts a new key at that chord, or changes
+    // the song's key on the first chord, which moves the whole progression (decisions 18 and 21).
     tonicSelector.onChange = [this] {
-        song.tonic = tonicSelector.getSelectedId() - 1;
+        song.setKey({tonicSelector.getSelectedId() - 1, song.selectedKey().mode});
         showSong();
         playSelected();
     };
@@ -79,12 +80,13 @@ HarmoEditor::HarmoEditor(HarmoProcessor& processor)
     makeLabel(scaleLabel, "Scale");
     addAndMakeVisible(scaleLabel);
 
-    // The scale lights its notes on the circle and decides the chords of the keys 1 to 7; the progression stays.
+    // The scale lights its notes on the circle and decides the chords of the keys 1 to 7; the chords already there
+    // stay.
     for (size_t i = 0; i < harmo::modes().size(); ++i)
         scaleSelector.addItem(juce::String(std::string(harmo::modes()[i].name)), static_cast<int>(i) + 1);
-    scaleSelector.setSelectedId(static_cast<int>(song.mode) + 1, juce::dontSendNotification);
     scaleSelector.onChange = [this] {
-        song.mode = harmo::modes()[static_cast<size_t>(scaleSelector.getSelectedId() - 1)].mode;
+        const auto mode = harmo::modes()[static_cast<size_t>(scaleSelector.getSelectedId() - 1)].mode;
+        song.setKey({song.selectedKey().tonic, mode});
         showSong();
     };
     scaleSelector.setWantsKeyboardFocus(false);
@@ -200,7 +202,7 @@ HarmoEditor::HarmoEditor(HarmoProcessor& processor)
     // What could come next (decision 19): a click on a card adds it after the selected chord and plays it; a right
     // click only plays it.
     nextChords.onHear = [this](const harmo::Suggestion& suggestion) {
-        harmoProcessor.playChord(harmo::voiceChord(song.tonic, SuggestionsPanel::read(suggestion)));
+        harmoProcessor.playChord(harmo::voiceChord(song.selectedKey().tonic, SuggestionsPanel::read(suggestion)));
     };
     nextChords.onChoose = [this](const harmo::Suggestion& suggestion) {
         song.addChord(suggestion.root, suggestion.points);
@@ -269,6 +271,11 @@ void HarmoEditor::timerCallback()
 
 void HarmoEditor::showSong()
 {
+    // The selectors show the selected chord's key.
+    const auto key = song.selectedKey();
+    tonicSelector.setSelectedId(key.tonic + 1, juce::dontSendNotification);
+    scaleSelector.setSelectedId(static_cast<int>(key.mode) + 1, juce::dontSendNotification);
+
     circle.refresh();
     progression.refresh();
     layOutCenter();
@@ -302,15 +309,15 @@ void HarmoEditor::playSelected()
 
     auto* chord = song.selectedChord();
     if (chord != nullptr)
-        harmoProcessor.playChord(harmo::voiceChord(song.tonic, chord->read()));
+        harmoProcessor.playChord(harmo::voiceChord(song.selectedKey().tonic, chord->read()));
 }
 
 void HarmoEditor::progressionNotes(std::vector<std::vector<int>>& chords, std::vector<int>& beats)
 {
-    for (auto& chord : song.chords)
+    for (size_t i = 0; i < song.chords.size(); ++i)
     {
-        chords.push_back(harmo::voiceChord(song.tonic, chord.read()));
-        beats.push_back(chord.beats);
+        chords.push_back(harmo::voiceChord(song.keyAt(i).tonic, song.chords[i].read()));
+        beats.push_back(song.chords[i].beats);
     }
 }
 
@@ -395,7 +402,7 @@ void HarmoEditor::showAccidentals()
     tonicSelector.clear(juce::dontSendNotification);
     for (int key = 0; key < 12; ++key)
         tonicSelector.addItem(harmo::plainNote(key, accidentals).name(), key + 1);
-    tonicSelector.setSelectedId(song.tonic + 1, juce::dontSendNotification);
+    tonicSelector.setSelectedId(song.selectedKey().tonic + 1, juce::dontSendNotification);
 
     sharpsButton.setToggleState(accidentals == harmo::Accidentals::sharps, juce::dontSendNotification);
     flatsButton.setToggleState(accidentals == harmo::Accidentals::flats, juce::dontSendNotification);

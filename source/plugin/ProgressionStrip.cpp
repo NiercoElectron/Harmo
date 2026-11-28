@@ -12,8 +12,8 @@ namespace
 // A row holds 4 bars, as most chord charts do.
 constexpr int barsPerRow = 4;
 
-// Each row: the bar numbers, then the chords, then a gap before the next row.
-constexpr int numberHeight = 16;
+// Each row: the bar numbers and the key changes, then the chords, then a gap before the next row.
+constexpr int numberHeight = 20;
 constexpr int rowHeight = 72;
 constexpr int rowGap = 10;
 constexpr int rowStep = numberHeight + rowHeight + rowGap;
@@ -37,6 +37,19 @@ juce::String fromStd(const std::string& text)
 {
     return juce::String::fromUTF8(text.c_str());
 }
+
+// A key as a musician says it: "A minor", "D major", "E Dorian".
+juce::String keyName(const harmo::Key& key, harmo::Accidentals accidentals)
+{
+    auto scale = juce::String(std::string(harmo::modeInfo(key.mode).name));
+    if (key.mode == harmo::Mode::major || key.mode == harmo::Mode::minor)
+        scale = scale.toLowerCase();
+    return fromStd(harmo::plainNote(key.tonic, accidentals).name()) + " " + scale;
+}
+
+const juce::FontOptions markFont{11.0f, juce::Font::bold};
+constexpr float markHeight = 16.0f;
+constexpr float crossWidth = 14.0f;
 } // namespace
 
 ProgressionStrip::ProgressionStrip(harmo::Song& theSong, const Preferences& personalPreferences)
@@ -60,6 +73,44 @@ void ProgressionStrip::setPlaying(int chord)
         return;
     playing = chord;
     repaint();
+}
+
+std::vector<ProgressionStrip::KeyMark> ProgressionStrip::keyMarks() const
+{
+    std::vector<KeyMark> marks;
+    bool changes = false;
+    for (const auto& chord : song.chords)
+        changes = changes || chord.keyChange.has_value();
+    if (!changes)
+        return marks;
+
+    const auto accidentals = preferences.accidentals();
+    const int width = getWidth();
+    for (size_t chord = 0; chord < song.chords.size(); ++chord)
+    {
+        if (chord > 0 && !song.chords[chord].keyChange)
+            continue;
+
+        KeyMark mark;
+        mark.chord = chord;
+        mark.text = keyName(song.keyAt(chord), accidentals);
+        mark.removable = chord > 0;
+
+        // In the band over the chord, after the bar's number when the chord starts the bar.
+        const int beat = song.startBeat(chord);
+        const auto place = placeOf(beat, width);
+        const float x = place.x + inset + (beat % song.time.beatsPerBar() == 0 ? 16.0f : 0.0f);
+        const float textWidth = juce::GlyphArrangement::getStringWidth(juce::Font(markFont), mark.text);
+        mark.area = {x, place.y - markHeight - 2.0f, textWidth + 12.0f + (mark.removable ? crossWidth : 0.0f),
+                     markHeight};
+        marks.push_back(mark);
+    }
+    return marks;
+}
+
+juce::Rectangle<float> ProgressionStrip::crossOf(const KeyMark& mark)
+{
+    return mark.area.withLeft(mark.area.getRight() - crossWidth);
 }
 
 int ProgressionStrip::beatsPerRow() const
@@ -269,7 +320,7 @@ void ProgressionStrip::paint(juce::Graphics& g)
 
         // Reading a copy, so drawing never changes the song.
         auto chord = song.chords[i];
-        const auto description = harmo::describeChord(song.tonic, chord.read(), accidentals);
+        const auto description = harmo::describeChord(song.keyAt(i).tonic, chord.read(), accidentals);
         const auto name = description.name.empty() ? juce::String("-") : fromStd(description.name);
 
         // Short chords get a smaller name, so a chord of one beat still shows it.
@@ -321,6 +372,24 @@ void ProgressionStrip::paint(juce::Graphics& g)
         }
     }
 
+    // The key changes, over the chords they start on.
+    for (const auto& mark : keyMarks())
+    {
+        g.setColour(colours::forRole(harmo::Role::root).withAlpha(0.3f));
+        g.fillRoundedRectangle(mark.area, 4.0f);
+        g.setColour(colours::text);
+        g.setFont(markFont);
+        auto text = mark.area.withTrimmedLeft(6.0f);
+        if (mark.removable)
+        {
+            const auto cross = crossOf(mark).reduced(4.0f, 4.5f);
+            text = text.withTrimmedRight(crossWidth);
+            g.drawLine({cross.getTopLeft(), cross.getBottomRight()}, 1.3f);
+            g.drawLine({cross.getBottomLeft(), cross.getTopRight()}, 1.3f);
+        }
+        g.drawText(mark.text, text, juce::Justification::centredLeft);
+    }
+
     // Where a dragged chord would land.
     if (dragging)
     {
@@ -340,6 +409,19 @@ void ProgressionStrip::mouseDown(const juce::MouseEvent& event)
     dragging = false;
     dragged.reset();
     stretching.reset();
+
+    // The × of a key change takes it away.
+    for (const auto& mark : keyMarks())
+    {
+        if (mark.removable && crossOf(mark).contains(event.getPosition().toFloat()))
+        {
+            song.removeKeyChange(mark.chord);
+            if (onChange)
+                onChange();
+            refresh();
+            return;
+        }
+    }
 
     // The right edge of a chord: drag its length.
     const int edge = edgeAt(event.getPosition());
