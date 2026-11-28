@@ -165,9 +165,9 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
   names (Dm7, G7sus4, E#dim…) and degrees (ii, bVII, vii°, bVI+). The app opens a window with Harmo's name and "Dm7 is
   the ii of C major", worked out by the theory. FL Studio 2024 (24.2.1) finds the VST3 plugin and verifies it: "ok",
   a 64-bit synth by NiercoElectron.
-- **Not decided yet (Claude's choices in the first code):** Harmo shows in a DAW as an instrument that takes MIDI in
-  and sends MIDI out; its maker's name is "NiercoElectron"; its codes are `Nrco` and `Hrmo`. The codes can't change
-  after the first release, or saved DAW projects lose Harmo.
+- **How Harmo shows in a DAW (Claude's choices in the first code, which I accepted on 2026-11-28):** an instrument
+  that takes MIDI in and sends MIDI out; the maker's name "NiercoElectron"; the codes `Nrco` and `Hrmo`. The codes
+  can't change after the first release, or saved DAW projects lose Harmo.
 
 ## Open questions
 
