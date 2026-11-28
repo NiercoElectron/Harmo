@@ -163,7 +163,8 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
 - **Checked (2026-11-28):** on my PC, with the Build Tools 2022 (MSVC 19.44) and CMake 4.4.4, everything builds with no
   warnings, and the 16 tests in `tests/theory/` pass: reading intervals and notes, moving a note by an interval, chord
   names (Dm7, G7sus4, E#dim…) and degrees (ii, bVII, vii°, bVI+). The app opens a window with Harmo's name and "Dm7 is
-  the ii of C major", worked out by the theory. The VST3 plugin is built, but not opened in a DAW yet.
+  the ii of C major", worked out by the theory. FL Studio 2024 (24.2.1) finds the VST3 plugin and verifies it: "ok",
+  a 64-bit synth by NiercoElectron.
 - **Not decided yet (Claude's choices in the first code):** Harmo shows in a DAW as an instrument that takes MIDI in
   and sends MIDI out; its maker's name is "NiercoElectron"; its codes are `Nrco` and `Hrmo`. The codes can't change
   after the first release, or saved DAW projects lose Harmo.
