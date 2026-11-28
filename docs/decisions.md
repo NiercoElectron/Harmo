@@ -137,6 +137,9 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
 - **Decision:** the first builds are Harmo on its own (standalone) and the VST3 plugin, on Windows. The AU plugin and the
   Mac come later; I have a MacBook to test on.
 - **Why:** Windows is where I make music, and VST3 is the format most DAWs on Windows load.
+- **Both matter the same:** I'd use both, so neither is the main one. The screen, the circle, the instruments and the
+  music theory are the same code in both; on its own, Harmo plays, records and saves `.harmo` files itself, and inside
+  a DAW the DAW does those, while Harmo sends its chords to the song.
 
 ## Open questions
 
