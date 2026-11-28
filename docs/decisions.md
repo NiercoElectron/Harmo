@@ -141,11 +141,24 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
   music theory are the same code in both; on its own, Harmo plays, records and saves `.harmo` files itself, and inside
   a DAW the DAW does those, while Harmo sends its chords to the song.
 
+## 13. How the code is built and tested
+
+- **Date:** 2026-11-28
+- **Status:** planned
+- **Decision:** as Claude suggested:
+  - **VS Code** as the editor, with the **Build Tools for Visual Studio 2022** as the compiler on Windows (the compiler
+    alone, without the Visual Studio editor);
+  - **CMake** describes what makes the app and the plugin, and how to build them;
+  - **JUCE 9 is downloaded by CMake**, at a fixed version, the first time the code is built, like `npm install` does in
+    Lydia, instead of being kept in the repository;
+  - **Catch2** for the tests;
+  - **the music theory in plain C++, without JUCE**, so its tests run in seconds without opening the app, and it can be
+    used apart from Harmo under MIT (decision 10).
+- **Why:** I use VS Code and not Visual Studio. Downloading JUCE through CMake needs no git commands besides the usual
+  ones.
+
 ## Open questions
 
-- **How the code is built and tested:** CMake, JUCE 9 downloaded by CMake at a fixed version, Catch2 for the tests,
-  and the music theory in plain C++ without JUCE, as Claude suggested? The compiler on Windows: the Build Tools for
-  Visual Studio, used from VS Code?
 - **Which instruments first:** guitar and piano, or another one (cavaquinho, bass…)?
 - **Guitar shapes:** only the ones found in chord books, or also freer jazz voicings?
 - **The bass note:** choosing inversions and slash chords (C/E, G/B), and how to mark the bass on the circle.

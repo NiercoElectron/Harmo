@@ -4,10 +4,9 @@ You are working on **Harmo**, an open source app for building chord progressions
 on its own and as a plugin inside a DAW. Read this whole file before changing anything. People contributing by hand
 should read [CONTRIBUTING.md](CONTRIBUTING.md) instead; these rules include it and add what an agent needs.
 
-Harmo is being planned: there is no code yet. The language is chosen
-([decision 9](docs/decisions.md#9-c-with-juce)), but how the code is built, tested and laid out isn't (see the open
-questions at the end of [docs/decisions.md](docs/decisions.md)). The rules marked **(once there is code)** are filled in
-when it is.
+There is no code yet. The language ([decision 9](docs/decisions.md#9-c-with-juce)) and how the code is built and tested
+([decision 13](docs/decisions.md#13-how-the-code-is-built-and-tested)) are chosen. The rules marked **(once there is
+code)** are filled in with the first code.
 
 ## Who decides
 
@@ -55,8 +54,16 @@ git push
   to the format goes into [docs/file-format.md](docs/file-format.md).
 - **Errors** get a code and an English message, listed in [docs/errors.md](docs/errors.md). Take the next free number in
   the right hundred. **Never reuse or renumber a code**, and never translate error messages.
-- **No Python** anywhere, including helper scripts. Use Node.
-- **(once there is code)** where the code lives, which way dependencies go, and the style settings.
+- **No Python** anywhere, including helper scripts. Use Node or CMake.
+- **The music theory never includes JUCE.** It is plain C++ (the standard library only), so its tests run without the
+  app and it can be used on its own under MIT ([decision 10](docs/decisions.md#10-my-code-under-mit-the-app-under-the-agplv3)).
+  Dependencies go one way: the interface and the plugin use the theory, never the other way around.
+- **The app and the plugin are the same code** ([decision 12](docs/decisions.md#12-standalone-and-vst3-on-windows-first)):
+  a feature works in both, or says why it doesn't.
+- **Nothing that can wait runs on the audio thread**: no memory allocation, no locks, no files, no logging inside the
+  code that makes sound. A glitch there is heard as a click.
+- **Libraries come through CMake** at a fixed version (JUCE 9, Catch2). Don't add one without asking.
+- **(once there is code)** the folders, and the style settings.
 
 ## Language
 
@@ -71,7 +78,8 @@ git push
   what a musician would write, not only that the code runs.
 - **Report results as they are.** If something failed, say what and show the output. Never call a change done or tested
   when it wasn't.
-- **(once there is code)** where the tests live, how to run them, and what to run before calling a change done.
+- Tests are written with **Catch2** and run with CTest. The music theory is tested on its own, without JUCE.
+- **(once there is code)** the folder of the tests, and the exact commands to run before calling a change done.
 
 ## Documentation, with every feature
 
@@ -91,7 +99,13 @@ A feature isn't finished until these are updated:
 
 ## Environment traps
 
-- **Never kill all Node processes**: the maintainer's own server and editor run on them. Stop only what you started.
+- **Never kill all Node processes**: the maintainer's own editor runs on them. Stop only what you started.
+- **The maintainer uses VS Code, not Visual Studio.** Give steps for VS Code and the terminal, never for the Visual
+  Studio editor.
+- **The first build downloads JUCE** and takes several minutes; later ones are much faster. It needs the internet the
+  first time.
+- **A DAW keeps the plugin file open** while it runs: close it before building the VST3 again, or the build fails to
+  write it.
 
 ## Versions and releases
 
