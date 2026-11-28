@@ -2,6 +2,8 @@
 
 **A free, open source app for building chord progressions fast.**
 
+[![License: MIT](https://img.shields.io/github/license/NiercoElectron/Harmo)](LICENSE)
+
 Harmo is being planned: there is no app to use yet. What it will do, and why each part is the way it is, is in
 [the decisions](docs/decisions.md); what comes first is in [the roadmap](ROADMAP.md).
 
@@ -25,3 +27,7 @@ Harmo is being planned: there is no app to use yet. What it will do, and why eac
 - [The guide](docs/guide.md): how to use Harmo, once there is something to use
 - [Contributing](CONTRIBUTING.md): ideas, bugs and code are welcome
 - [The changelog](CHANGELOG.md): what changed in each version
+
+## License
+
+Harmo is under the [MIT License](LICENSE).

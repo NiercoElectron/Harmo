@@ -74,6 +74,13 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
 - **Why:** I asked for a file that opens and closes projects. Storing intervals makes changing the key a single field,
   keeps the spelling of notes (b7 is not #6), and uses the same names as the circle.
 
+## 7. Open source under the MIT license
+
+- **Date:** 2026-11-28
+- **Status:** adopted
+- **Decision:** Harmo is open source under the MIT license, the same as Lydia.
+- **Why:** anyone can use, change and share the code, and what people send stays under the same license.
+
 ## Open questions
 
 - **Technology:** a web app first, so it opens anywhere, as Claude suggested? With the same tools as Lydia (React,
@@ -86,6 +93,5 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
 - **Shortest length of a chord:** is half a beat enough?
 - **Changing the time signature or the BPM** in the middle of a song.
 - **The file:** is `.harmo` a good name, and should the file keep a history of versions?
-- **License:** MIT, like Lydia?
 - **Languages:** the interface in English with translations, like Lydia, or another way?
 - **Error codes:** `HRM-` and a number, like `LYD-` in Lydia?

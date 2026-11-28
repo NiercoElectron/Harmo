@@ -55,3 +55,7 @@ Before sending it:
   `Let a chord last half a bar`.
 
 Then open a pull request saying what it changes and why, and how you checked it.
+
+## License
+
+What you send is under the same [MIT License](LICENSE) as the rest of Harmo.
