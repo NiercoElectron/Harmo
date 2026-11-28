@@ -11,7 +11,19 @@ constexpr int voices = 24;
 
 // How long a chord asked for by the window sounds, in seconds, before its notes are let go.
 constexpr double chordSeconds = 2.0;
+
+// A progression plays a bar of 4/4 at 90 BPM per chord, until the time step brings the time signature, the BPM and a
+// length for each chord.
+constexpr double beatsPerChord = 4.0;
+constexpr double beatsPerMinute = 90.0;
 } // namespace
+
+void HarmoProcessor::playProgression(const std::vector<std::vector<int>>& chords)
+{
+    // Before the sound starts the sample rate isn't known yet; 48000 is the most common.
+    const double rate = getSampleRate() > 0.0 ? getSampleRate() : 48000.0;
+    scheduler.requestSequence(chords, static_cast<int>(rate * beatsPerChord * 60.0 / beatsPerMinute));
+}
 
 HarmoProcessor::HarmoProcessor()
     // An instrument: no audio comes in, stereo goes out.

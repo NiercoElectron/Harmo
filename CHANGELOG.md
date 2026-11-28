@@ -7,6 +7,11 @@ Every version of Harmo and what changed in it, newest first. The format follows
 
 ### Added
 
+- **The progression**: a row of chords above the circle, which edits the one selected. **1 to 7** add the chords of
+  the scale (with Shift, their seventh chords), **+** copies the selected chord, chords are dragged to move them and
+  **Delete** removes them. **▶ Play** or the space bar plays it, a bar per chord, lighting the chord sounding. A new
+  tonic moves the whole progression.
+- **Scales**: major, Dorian, Phrygian, Lydian, Mixolydian, minor and Locrian, with their notes lit on the circle.
 - **The circle of intervals**: choose a tonic, and click the notes of a chord on a circle of its 12 intervals. Harmo
   finds the root and names the chord with its degree, like **Dm7, ii in C**. The notes are joined into a shape, coloured
   by what each one does in the chord: root, third, fifth, seventh or other. A right click makes a note the root, so C,

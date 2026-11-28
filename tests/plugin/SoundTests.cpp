@@ -95,3 +95,23 @@ TEST_CASE("Notes from a MIDI keyboard are played")
     const auto block = run(harmo.processor, keyboard);
     CHECK(block.peak > 0.01f);
 }
+
+TEST_CASE("A progression plays a bar per chord, and tells which chord is sounding")
+{
+    Prepared harmo;
+    harmo.processor.playProgression({{48, 60, 64, 67}, {43, 62, 67, 71}});
+
+    const auto first = run(harmo.processor);
+    CHECK(first.notesOn == 4);
+    CHECK(harmo.processor.playingChord() == 0);
+
+    // A bar of 4/4 at 90 BPM is 2.67 seconds: the second chord sounds by 3 seconds, and nothing by 6.
+    const int blocksPerSecond = static_cast<int>(testSampleRate / blockSize);
+    for (int i = 0; i < 3 * blocksPerSecond; ++i)
+        run(harmo.processor);
+    CHECK(harmo.processor.playingChord() == 1);
+
+    for (int i = 0; i < 3 * blocksPerSecond; ++i)
+        run(harmo.processor);
+    CHECK(harmo.processor.playingChord() == -1);
+}

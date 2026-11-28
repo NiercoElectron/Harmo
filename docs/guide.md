@@ -2,13 +2,32 @@
 
 What each part of Harmo does, and its shortcuts. Every shortcut is also in the [table at the end](#all-shortcuts).
 
+- [The progression](#the-progression)
 - [The circle of intervals](#the-circle-of-intervals)
 - [Hearing the chord](#hearing-the-chord)
 - [All shortcuts](#all-shortcuts)
 
+## The progression
+
+The row of chords under the top bar is the progression. Each chord shows its name and its degree in the key.
+
+- **Press 1 to 7** to add the chord on that degree of the scale: in C major, 1 is C, 2 is Dm, 5 is G. **With Shift**,
+  its seventh chord: Shift+2 is Dm7, Shift+5 is G7. The new chord goes just after the selected one.
+- **+** at the end of the row adds a copy of the selected chord just after it, to change it on the circle.
+- **Click a chord** to select it and hear it; the circle then edits it. **← and →** select the chord before or after.
+- **Drag a chord** to move it; a blue line shows where it will land.
+- **Delete** (or Backspace) removes the selected chord.
+- **▶ Play**, or the **space bar**, plays the progression from the start, a bar of 4/4 at 90 BPM per chord, and lights
+  the chord sounding; press it again to stop.
+- **Scale**, next to the tonic, lights the scale's notes on the circle and decides the chords of 1 to 7: major,
+  Dorian, Phrygian, Lydian, Mixolydian, minor or Locrian. The chords already in the progression stay as they are.
+- **A new tonic moves the whole progression**: Dm7 G7 Cmaj7 in C become Am7 D7 Gmaj7 in G.
+
+An empty progression is fine: the circle waits for + or 1 to 7.
+
 ## The circle of intervals
 
-The circle builds one chord. Its 12 points are the 12 notes of an octave, counted from the **tonic**, at the top, a
+The circle builds the chord selected in the progression. Its 12 points are the 12 notes of an octave, counted from the **tonic**, at the top, a
 semitone per step going clockwise. Outside each point is its interval from the tonic and, under it, its note.
 
 Intervals are named by their kind and number: **R** is the root, **m** minor, **M** major, **P** perfect, **d**
@@ -44,8 +63,8 @@ The buttons to the right of the circle are every chord Harmo knows, in groups: *
 
 ## Hearing the chord
 
-Harmo plays the chord whenever it changes: a note clicked, a ready shape, another tonic. **▶ Play**, or the **space
-bar**, plays it again. The root sounds an octave down, as a bass, and the chord's notes together above middle C, with a
+Harmo plays the chord whenever it changes or is selected: a note clicked, a ready shape, another tonic, a chord added or
+clicked in the progression. **▶ Play**, or the **space bar**, plays the whole progression. The root sounds an octave down, as a bass, and the chord's notes together above middle C, with a
 soft electric piano; the notes die away by themselves.
 
 - **In the app**, the sound goes to the computer's speakers or headphones. **Options**, at the top left, chooses the
@@ -58,10 +77,15 @@ In a DAW, the space bar may start the DAW's own playback instead; **▶ Play** a
 
 ## All shortcuts
 
-| Action                               | What it does                  |
-| ------------------------------------ | ----------------------------- |
-| Click a note on the circle           | Marks or unmarks it           |
-| Right click a note                   | Makes it the root, marking it |
-| Click a ready shape                  | Puts it on the chord's root   |
-| Right click a note, with a shape lit | Carries the shape there       |
-| Space bar                            | Plays the chord again         |
+| Action                               | What it does                     |
+| ------------------------------------ | -------------------------------- |
+| Click a note on the circle           | Marks or unmarks it              |
+| Right click a note                   | Makes it the root, marking it    |
+| Click a ready shape                  | Puts it on the chord's root      |
+| Right click a note, with a shape lit | Carries the shape there          |
+| 1 to 7                               | Adds the chord on that degree    |
+| Shift + 1 to 7                       | Adds that degree's seventh chord |
+| Delete or Backspace                  | Removes the selected chord       |
+| ← →                                  | Select the chord before or after |
+| Drag a chord                         | Moves it                         |
+| Space bar                            | Plays or stops the progression   |

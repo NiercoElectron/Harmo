@@ -27,7 +27,10 @@ add_library(harmo_theory STATIC
     source/theory/Note.cpp
     source/theory/Chord.cpp
     source/theory/Circle.cpp
-    source/theory/Voicing.cpp)
+    source/theory/Voicing.cpp
+    source/theory/Scale.cpp
+    source/theory/Describe.cpp
+    source/model/Song.cpp)
 target_include_directories(harmo_theory PUBLIC source)
 
 if(MSVC)
@@ -63,7 +66,8 @@ if(HARMO_BUILD_APP)
         source/plugin/PluginEditor.cpp
         source/plugin/CircleComponent.cpp
         source/plugin/Preferences.cpp
-        source/plugin/ShapesPanel.cpp)
+        source/plugin/ShapesPanel.cpp
+        source/plugin/ProgressionStrip.cpp)
     target_sources(Harmo PRIVATE ${HARMO_PLUGIN_SOURCES})
 
     target_compile_definitions(Harmo PUBLIC
@@ -94,6 +98,8 @@ if(HARMO_BUILD_TESTS)
         tests/theory/ChordTests.cpp
         tests/theory/CircleTests.cpp
         tests/theory/VoicingTests.cpp
+        tests/theory/ScaleTests.cpp
+        tests/model/SongTests.cpp
         tests/audio/ChordSchedulerTests.cpp)
     target_link_libraries(harmo_tests PRIVATE harmo_theory Catch2::Catch2WithMain)
 
@@ -107,7 +113,7 @@ if(HARMO_BUILD_TESTS)
     # MIDI. They build the plugin's code into a console program of their own, with JUCE.
     if(HARMO_BUILD_APP)
         juce_add_console_app(harmo_sound_tests PRODUCT_NAME "Harmo sound tests")
-        target_sources(harmo_sound_tests PRIVATE tests/plugin/SoundTests.cpp ${HARMO_PLUGIN_SOURCES})
+        target_sources(harmo_sound_tests PRIVATE tests/plugin/SoundTests.cpp tests/plugin/WindowTests.cpp ${HARMO_PLUGIN_SOURCES})
         target_compile_definitions(harmo_sound_tests PRIVATE
             JucePlugin_Name="Harmo"
             JUCE_WEB_BROWSER=0

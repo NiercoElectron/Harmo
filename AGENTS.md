@@ -64,8 +64,8 @@ git push
 - **Nothing that can wait runs on the audio thread**: no memory allocation, no locks, no files, no logging inside the
   code that makes sound. A glitch there is heard as a click.
 - **Libraries come through CMake** at a fixed version (JUCE 9, Catch2). Don't add one without asking.
-- **Folders:** `source/theory/` is the music theory (no JUCE); `source/audio/` is plain C++ used by the sound (no
-  JUCE); `source/plugin/` is what JUCE runs, the same for the app and the plugin; `tests/` has a folder for each. [CMakeLists.txt](CMakeLists.txt) says what builds what.
+- **Folders:** `source/theory/` is the music theory (no JUCE); `source/model/` is the song being built, its tonic,
+  scale and progression (no JUCE); `source/audio/` is plain C++ used by the sound (no JUCE); `source/plugin/` is what JUCE runs, the same for the app and the plugin; `tests/` has a folder for each. [CMakeLists.txt](CMakeLists.txt) says what builds what.
 - **(once decided)** the style settings. Until then, follow the code around: four spaces, braces on their own line.
 
 ## Language
@@ -86,7 +86,9 @@ git push
   tests them in seconds, without downloading JUCE. `tests/plugin/` runs the processor with JUCE, as a DAW would, to
   check what it plays and sends as MIDI; it needs the `default` preset.
 - **Tests never make sound on the speakers** and don't click in the app on the maintainer's screen while it plays: open
-  the app to look at it, and leave the clicking that plays sound to him.
+  the app to look at it, and leave the clicking that plays sound to him. To see the window after keys or clicks,
+  `tests/plugin/WindowTests.cpp` builds it without a sound card and saves a picture in
+  `build/harmo_sound_tests_artefacts/test-output/window.png`.
 
 Before saying a change is done, build everything and run the tests:
 

@@ -275,6 +275,44 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
   silent by three; a note from a MIDI keyboard sounds. I heard it in the app the same day: it works, though the sound
   is a bit ugly. Good enough for now; a better sound can come with the other sounds in the roadmap.
 
+## 18. The progression, the scale and the keys 1 to 7
+
+- **Date:** 2026-11-28
+- **Status:** adopted
+- **Decision:** a row of chords above the circle, which edits the chord selected in it. I chose each part from Claude's
+  options:
+  - **This step brings the progression, the scale and the keys 1 to 7**; the time signature, the BPM, the length of
+    each chord and the loop come in the next one. Until then ▶ Play gives each chord a bar of 4/4 at 90 BPM.
+  - **The keys 1 to 7 add a triad, and with Shift its seventh chord**: in C major, 2 is Dm and Shift+2 is Dm7.
+  - **The seven modes**: major, Dorian, Phrygian, Lydian, Mixolydian, minor and Locrian. Harmonic and melodic minor
+    come later. The scale lights its notes on the circle and decides the chords of 1 to 7; it doesn't change the chords
+    already in the progression (changing a whole progression's mode is in the roadmap).
+  - **+ adds a copy of the selected chord** just after it, to change it on the circle; with nothing selected, the chord
+    on the first degree.
+  - **▶ Play and the space bar play the whole progression** from the start, and stop it; the chord sounding is lit.
+    Clicking a chord in the row plays only it.
+  - **The progression can be empty**; then the circle waits for + or 1 to 7. It was my choice; Claude had suggested
+    always keeping one chord.
+  - On its own, Claude added **Delete** to remove the selected chord and **the arrows** to walk through the
+    progression, and told me so; a chord is moved by dragging it.
+- **Why:** a builder of progressions needs the progression; the keys 1 to 7 are the fastest way to the usual chords.
+- **How:** the song ([Song.h](../source/model/Song.h), plain C++) keeps the tonic, the scale and the chords, each as
+  points on the circle counted from the tonic, so a new tonic moves the whole progression. The chords of each degree
+  are stacked thirds inside the scale ([Scale.h](../source/theory/Scale.h)), and a chord added with a key lights its
+  ready shape. The progression is played by the same scheduler as a single chord
+  ([ChordScheduler.h](../source/audio/ChordScheduler.h)), which now takes up to 64 chords and shares back which one is
+  sounding; the window looks 30 times a second to light it. The row is
+  [ProgressionStrip.cpp](../source/plugin/ProgressionStrip.cpp); when it holds more chords than fit, they narrow, and
+  past that the last ones go out of sight until scrolling comes (in the roadmap).
+- **Checked (2026-11-28):** 79 tests pass. `ScaleTests.cpp` checks the triads and seventh chords of the major and minor
+  scales (C, Dm, Em, F, G, Am, Bdim; Cm, Ddim, D#, Fm, Gm, G#, A#) and the chord that gives each mode its colour (bII in
+  Phrygian, II in Lydian, bVII in Mixolydian, i° in Locrian). `SongTests.cpp` checks adding after the selected chord,
+  copying, removing and what gets selected, dragging, the arrows, and a new tonic moving Dm7 G7 Cmaj7 to Am7 D7 Gmaj7.
+  `ChordSchedulerTests.cpp` checks chords played one after the other at the right sample, a silent bar for an empty
+  chord, stopping, and a click stopping the progression. `SoundTests.cpp` plays two chords as a DAW would and checks the
+  second sounds after a bar. `WindowTests.cpp` builds the window without a screen, presses 1, 6, Shift+2, Shift+5, the
+  left arrow and Delete, and saves a picture of it: C Am Dm7 G7, with Dm7 on the circle.
+
 ## Open questions
 
 - **Which instruments first:** guitar and piano, or another one (cavaquinho, bass…)?

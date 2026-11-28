@@ -7,14 +7,9 @@ Want something that isn't here? Open an issue with **Idea**, and say how you do 
 
 ## The first version
 
-- **A scale** for the song (the tonic is already chosen above the circle), with the notes of the scale lit on the
-  circle.
-- **The progression**: add, select, remove and drag chords to change their order, with the circle building the chord
-  that is selected.
-- **Keys 1 to 7** to add the chords of the scale.
 - **Time**: a time signature, BPM with a metronome, a length for each chord and the progression laid out in bars,
-  played in a loop.
-- **Changing the key** changes the whole progression.
+  played in a loop. Today every chord is a bar of 4/4 at 90 BPM, played once.
+- **Scrolling the progression** when it has more chords than fit in the window.
 - **On piano and guitar**: a playable shape of each chord, with the other shapes one click away.
 - **Projects**: new, open and save `.harmo` files, with autosave.
 

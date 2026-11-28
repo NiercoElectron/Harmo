@@ -4,7 +4,7 @@
 
 #include "plugin/Colours.h"
 #include "theory/Chord.h"
-#include "theory/Note.h"
+#include "theory/Describe.h"
 
 #include <cmath>
 
@@ -33,18 +33,17 @@ const harmo::CircleNote* noteAt(const harmo::CircleReading& reading, int point)
 }
 } // namespace
 
-CircleComponent::CircleComponent(CircleState& circleState, const Preferences& personalPreferences)
-    : state(circleState), preferences(personalPreferences)
+CircleComponent::CircleComponent(harmo::Song& theSong, const Preferences& personalPreferences)
+    : song(theSong), preferences(personalPreferences)
 {
     refresh();
 }
 
 void CircleComponent::refresh()
 {
-    reading = harmo::readCircle(state.markedPoints(), state.root);
-
-    // The root Harmo found is remembered, so it stays in place on the next click (decision 14).
-    state.root = reading.root;
+    // Reading the chord also remembers the root Harmo found, so it stays in place on the next click (decision 14).
+    auto* chord = song.selectedChord();
+    reading = chord != nullptr ? chord->read() : harmo::CircleReading{};
     repaint();
 }
 
@@ -85,28 +84,29 @@ int CircleComponent::pointAt(juce::Point<float> position) const
 
 void CircleComponent::mouseDown(const juce::MouseEvent& event)
 {
+    auto* chord = song.selectedChord();
     const int point = pointAt(event.position);
-    if (point < 0)
+    if (chord == nullptr || point < 0)
         return;
 
-    auto& marked = state.marked[static_cast<size_t>(point)];
+    auto& marked = chord->marked[static_cast<size_t>(point)];
 
-    if (event.mods.isPopupMenu() && state.shape)
+    if (event.mods.isPopupMenu() && chord->shape)
     {
         // A ready shape goes along with a right click: Dm7 becomes Fm7 (decision 16).
-        state.placeShape(*state.shape, point);
+        chord->placeShape(*chord->shape, point);
     }
     else if (event.mods.isPopupMenu())
     {
         // Notes marked by hand keep their place, and the note becomes the root, marked if it wasn't (decision 14).
         marked = true;
-        state.root = {point, true};
+        chord->root = {point, true};
     }
     else
     {
         // The notes are no longer the ready shape that was placed.
         marked = !marked;
-        state.shape.reset();
+        chord->shape.reset();
     }
 
     refresh();
@@ -121,7 +121,7 @@ void CircleComponent::paint(juce::Graphics& g)
     const auto accidentals = preferences.accidentals();
 
     // A point's note, by its plain name with the sharps or flats the person prefers (decision 15).
-    const auto noteName = [&](int point) { return fromStd(harmo::plainNote(state.tonic + point, accidentals).name()); };
+    const auto noteName = [&](int point) { return fromStd(harmo::plainNote(song.tonic + point, accidentals).name()); };
 
     g.setColour(colours::ring);
     g.drawEllipse(juce::Rectangle<float>(radius * 2.0f, radius * 2.0f).withCentre(middle), 1.5f);
@@ -148,6 +148,9 @@ void CircleComponent::paint(juce::Graphics& g)
         const auto* note = noteAt(reading, point);
         const auto place = placeOf(point, radius);
 
+        // The notes of the scale are lit; the others are faint (decision 18).
+        const bool inScale = harmo::inScale(song.mode, point);
+
         if (note != nullptr)
         {
             const auto colour = colours::forRole(harmo::roleOf(note->fromRoot));
@@ -163,24 +166,30 @@ void CircleComponent::paint(juce::Graphics& g)
             if (reading.root.byHand && reading.root.point == point)
                 g.drawEllipse(disc.expanded(4.0f), 1.0f);
 
+            // Inside: the interval from the chord's root, by its kind (R, m3, P5, m7…).
             g.setColour(colours::text);
             g.setFont(juce::FontOptions(13.0f, juce::Font::bold));
-            // Inside: the interval from the chord's root, by its kind (R, m3, P5, m7…).
             g.drawText(fromStd(harmo::qualityName(note->fromRoot)), disc, juce::Justification::centred);
         }
         else
         {
-            g.setColour(colours::quiet);
-            g.fillEllipse(juce::Rectangle<float>(dotRadius * 2.0f, dotRadius * 2.0f).withCentre(place));
+            const auto dot = juce::Rectangle<float>(dotRadius * 2.0f, dotRadius * 2.0f).withCentre(place);
+            g.setColour(inScale ? colours::text.withAlpha(0.8f) : colours::quiet.withAlpha(0.5f));
+            if (inScale)
+                g.fillEllipse(dot.expanded(1.0f));
+            else
+                g.drawEllipse(dot, 1.0f);
         }
 
         // Outside the ring: the interval from the tonic, and the note under it.
         const auto label = placeOf(point, radius + labelDistance);
-        g.setColour(note != nullptr ? colours::text : colours::quiet);
+        const auto labelColour =
+            note != nullptr ? colours::text : (inScale ? colours::text.withAlpha(0.75f) : colours::quiet.withAlpha(0.6f));
+        g.setColour(labelColour);
         g.setFont(juce::FontOptions(16.0f, juce::Font::bold));
         g.drawText(fromStd(harmo::qualityName(harmo::defaultInterval(point))),
                    juce::Rectangle<float>(60.0f, 20.0f).withCentre(label.translated(0, -8)), juce::Justification::centred);
-        g.setColour(colours::quiet);
+        g.setColour(inScale ? colours::quiet : colours::quiet.withAlpha(0.6f));
         g.setFont(juce::FontOptions(12.0f));
         g.drawText(noteName(point), juce::Rectangle<float>(60.0f, 16.0f).withCentre(label.translated(0, 10)),
                    juce::Justification::centred);
@@ -189,6 +198,14 @@ void CircleComponent::paint(juce::Graphics& g)
     // In the middle: the chord's name and degree, or what to do.
     const auto nameArea = juce::Rectangle<float>(radius * 1.4f, 40.0f).withCentre(middle.translated(0, -10));
     const auto subtitleArea = juce::Rectangle<float>(radius * 1.6f, 20.0f).withCentre(middle.translated(0, 22));
+
+    if (song.selectedChord() == nullptr)
+    {
+        g.setColour(colours::quiet);
+        g.setFont(juce::FontOptions(14.0f));
+        g.drawText("Press + or 1 to 7 to add a chord", nameArea, juce::Justification::centred);
+        return;
+    }
 
     if (reading.notes.empty())
     {
@@ -200,26 +217,14 @@ void CircleComponent::paint(juce::Graphics& g)
         return;
     }
 
-    juce::String chordName = noteName(*reading.root.point);
-    juce::String subtitle;
-
-    if (reading.suffix)
-    {
-        chordName += fromStd(*reading.suffix);
-
-        // The degree keeps its flats (bVII), as degrees are taught (decision 15).
-        const auto degree = harmo::degreeName(harmo::defaultInterval(*reading.root.point), reading.intervals());
-        subtitle = fromStd(degree) + " in " + noteName(0);
-    }
-    else if (reading.notes.size() > 1)
-    {
-        chordName = "?";
-        subtitle = "No name for these notes yet";
-    }
+    const auto description = harmo::describeChord(song.tonic, reading, accidentals);
+    const auto subtitle = description.degree.empty()
+                              ? (reading.notes.size() > 1 ? juce::String("No name for these notes yet") : juce::String())
+                              : fromStd(description.degree) + " in " + noteName(0);
 
     g.setColour(colours::text);
     g.setFont(juce::FontOptions(34.0f, juce::Font::bold));
-    g.drawText(chordName, nameArea, juce::Justification::centred);
+    g.drawText(fromStd(description.name), nameArea, juce::Justification::centred);
     g.setColour(colours::quiet);
     g.setFont(juce::FontOptions(15.0f));
     g.drawText(subtitle, subtitleArea, juce::Justification::centred);

@@ -8,7 +8,7 @@
 #pragma once
 
 #include "audio/ChordScheduler.h"
-#include "plugin/CircleState.h"
+#include "model/Song.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
@@ -47,20 +47,30 @@ public:
     void getStateInformation(juce::MemoryBlock& destData) override;
     void setStateInformation(const void* data, int sizeInBytes) override;
 
-    // What is on the circle. Kept here so it survives the window being closed and opened again.
-    CircleState& getCircleState()
+    // The song being built: tonic, scale and progression. Kept here so it survives the window being closed and opened
+    // again. Only the window touches it, on the message thread.
+    harmo::Song& getSong()
     {
-        return circle;
+        return song;
     }
 
-    // From the window: play these MIDI notes now, in place of the chord sounding. An empty list stops it.
+    // From the window: play these MIDI notes now, in place of whatever is sounding. An empty list stops everything.
     void playChord(const std::vector<int>& notes)
     {
         scheduler.request(notes);
     }
 
+    // From the window: play these chords one after the other, a bar of 4/4 at 90 BPM each, for now (decision 18).
+    void playProgression(const std::vector<std::vector<int>>& chords);
+
+    // From the window: which chord of the progression is sounding, from 0, or -1 when it isn't playing.
+    int playingChord() const
+    {
+        return scheduler.playingChord();
+    }
+
 private:
-    CircleState circle;
+    harmo::Song song;
     harmo::ChordScheduler scheduler;
     juce::Synthesiser synth;
 
