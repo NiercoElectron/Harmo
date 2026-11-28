@@ -1,6 +1,7 @@
 // Harmo's window, the same in the app and inside a DAW, drawn with JUCE (decision 11). At the top, the tonic, the
-// scale, the choice of sharps or flats (decision 15) and ▶ Play; under them the progression (decision 18); then the
-// circle of intervals (decision 14), the ready shapes next to it (decision 16), and the key to the circle's colours.
+// scale, the choice of sharps or flats (decision 15) and ▶ Play. The progression is the center (decision 19): the row
+// of chords (decision 18) and, under it, what could come next. On the side, the tools to change the selected chord:
+// the circle of intervals (decision 14), the key to its colours and the ready shapes (decision 16).
 //
 // The keys: 1 to 7 add the chords of the scale (Shift for the seventh chord), Delete removes the selected chord, the
 // arrows walk through the progression, and the space bar plays or stops it.
@@ -12,6 +13,7 @@
 #include "plugin/Preferences.h"
 #include "plugin/ProgressionStrip.h"
 #include "plugin/ShapesPanel.h"
+#include "plugin/SuggestionsPanel.h"
 
 class HarmoEditor final : public juce::AudioProcessorEditor, private juce::ChangeListener, private juce::Timer
 {
@@ -67,6 +69,7 @@ private:
     juce::TextButton flatsButton;
     juce::TextButton playButton;
     ProgressionStrip progression;
+    SuggestionsPanel nextChords;
     CircleComponent circle;
     ShapesPanel shapes;
 

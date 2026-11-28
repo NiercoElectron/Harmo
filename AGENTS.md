@@ -4,7 +4,8 @@ You are working on **Harmo**, an open source app for building chord progressions
 on its own and as a plugin inside a DAW. Read this whole file before changing anything. People contributing by hand
 should read [CONTRIBUTING.md](CONTRIBUTING.md) instead; these rules include it and add what an agent needs.
 
-Harmo is at its start: the music theory names chords, and the app and the plugin open an empty window. The language
+Harmo is at its start: the progression, what could come next, the circle and the sound work; time, the instruments
+and projects are not built yet. The language
 ([decision 9](docs/decisions.md#9-c-with-juce)) and how the code is built and tested
 ([decision 13](docs/decisions.md#13-how-the-code-is-built-and-tested)) are chosen. The rules marked **(once decided)**
 are filled in when they are.

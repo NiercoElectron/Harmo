@@ -25,8 +25,8 @@ Want something that isn't here? Open an issue with **Idea**, and say how you do 
 
 ## Ideas we'd like to do
 
-- **What could come next**: the usual ways out of the last chord (V to I, secondary dominants, borrowed chords,
-  tritone substitutions).
+- **More suggestions of what could come next**: passing diminished chords, chords borrowed from other modes, and
+  suggestions that look at the chords before, not only the selected one.
 - **Other chords with the same role**, one click away: G, G7, G9, G7sus4, Db7.
 - **Parts** (verse, chorus, bridge) and ready progressions to start from.
 - **A circle of fifths**, and the notes moving from one chord to the next.

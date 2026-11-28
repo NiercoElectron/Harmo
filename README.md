@@ -9,11 +9,13 @@ Harmo is being planned: there is no app to use yet. What it will do, and why eac
 
 ## The idea
 
-- **Choose a tonic, and build each chord on a circle of intervals.** Click the notes, or choose a ready shape (maj7, m7,
-  sus4…), and Harmo names the chord and its degree. On the circle, each kind of chord is a fixed shape: changing the
-  root is only turning it.
-- **The progression in the middle of the screen**, laid out in bars, with a length for each chord, a time signature and
-  a tempo. It plays in a loop while you change it.
+- **The progression in the middle of the screen**, in a key you choose, laid out in bars, with a length for each chord,
+  a time signature and a tempo. It plays in a loop while you change it.
+- **What could come next, one click away**: after each chord, Harmo suggests the next ones, from the key, secondary
+  dominants, borrowed chords and tritone substitutions, each with the name of its move (ii → V, V7/ii, subV7).
+- **Change any chord on a circle of intervals.** Click the notes, or choose a ready shape (maj7, m7, sus4…), and Harmo
+  names the chord and its degree. On the circle, each kind of chord is a fixed shape: changing the root is only turning
+  it.
 - **Every chord shown on an instrument**: where to play it on a guitar neck or a keyboard, with the shapes chosen so
   the hand moves little from one chord to the next.
 - **Change the key** and the whole progression follows.

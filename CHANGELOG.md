@@ -7,7 +7,14 @@ Every version of Harmo and what changed in it, newest first. The format follows
 
 ### Added
 
-- **The progression**: a row of chords above the circle, which edits the one selected. **1 to 7** add the chords of
+- **What could come next**: under the progression, cards with the chords that could follow the selected one, each with
+  the name of its move: chords of the key (**ii → V**), secondary dominants (**V7/ii**), borrowed chords (**iv from
+  minor**) and tritone substitutions (**subV7**). The mouse on a card says why the move works; a click adds
+  it after the selected chord and plays it, and a right click only plays it.
+- **A × on each chord** to remove it, shown on the chord under the mouse.
+- **The progression in the middle of the window**, with bigger chords; the circle and the ready shapes are on the
+  right, to change the selected chord.
+- **The progression**: a row of chords, with the circle editing the one selected. **1 to 7** add the chords of
   the scale (with Shift, their seventh chords), **+** copies the selected chord, chords are dragged to move them and
   **Delete** removes them. **▶ Play** or the space bar plays it, a bar per chord, lighting the chord sounding. A new
   tonic moves the whole progression.

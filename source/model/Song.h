@@ -63,9 +63,16 @@ struct Song
     // The keys 1 to 7: the chord on that degree of the scale, as a triad or with its seventh.
     void addDegree(int degree, bool withSeventh);
 
+    // A chord given by its points and its root, like a suggestion of what comes next (decision 19), added just after
+    // the selected one. Its ready shape is lit, if it is one.
+    void addChord(int root, const std::vector<int>& points);
+
     // Removes the selected chord and selects the one that took its place, or the one before. The progression can
     // become empty.
     void removeSelected();
+
+    // The × on a chord: removes that chord. The selected chord stays selected, unless it was the one removed.
+    void remove(size_t chord);
 
     // Moves a chord to a place between two others: 0 is before the first, chords.size() after the last. The moved
     // chord stays selected.

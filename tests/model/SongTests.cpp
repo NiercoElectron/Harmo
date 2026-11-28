@@ -158,3 +158,56 @@ TEST_CASE("Changing the tonic moves the whole progression")
     song.tonic = 7;
     CHECK(names(song) == "Am7 D7 Gmaj7");
 }
+
+TEST_CASE("A suggestion is added after the selected chord, with its root and shape")
+{
+    Song song;
+    song.addDegree(1, false);
+    song.addDegree(5, true);
+    song.selected = 0;
+
+    // A7, the V7 of ii, chosen after C.
+    song.addChord(9, {9, 1, 4, 7});
+    CHECK(names(song) == "C A7 G7");
+    CHECK(song.selected == 1);
+    REQUIRE(song.selectedChord()->shape.has_value());
+    CHECK(chordShapes().at(*song.selectedChord()->shape).suffix == "7");
+
+    // A, C, E and G with A as the root stay Am7, and don't become C6.
+    song.addChord(9, {9, 0, 4, 7});
+    CHECK(names(song) == "C A7 Am7 G7");
+}
+
+TEST_CASE("The x on a chord removes it, and the selected chord stays selected")
+{
+    Song song;
+    song.addDegree(1, false);
+    song.addDegree(6, false);
+    song.addDegree(4, false);
+    song.addDegree(5, false);
+    CHECK(names(song) == "C Am F G");
+    song.selected = 2;
+
+    // A chord before the selected one: F is still selected.
+    song.remove(0);
+    CHECK(names(song) == "Am F G");
+    CHECK(song.selected == 1);
+
+    // A chord after it: F is still selected.
+    song.remove(2);
+    CHECK(names(song) == "Am F");
+    CHECK(song.selected == 1);
+
+    // The selected chord itself: as Delete, the one before is selected.
+    song.remove(1);
+    CHECK(names(song) == "Am");
+    CHECK(song.selected == 0);
+
+    song.remove(0);
+    CHECK(song.chords.empty());
+    CHECK_FALSE(song.selected.has_value());
+
+    // Out of the progression: nothing happens.
+    song.remove(3);
+    CHECK(song.chords.empty());
+}

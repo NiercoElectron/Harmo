@@ -30,6 +30,7 @@ add_library(harmo_theory STATIC
     source/theory/Voicing.cpp
     source/theory/Scale.cpp
     source/theory/Describe.cpp
+    source/theory/Suggest.cpp
     source/model/Song.cpp)
 target_include_directories(harmo_theory PUBLIC source)
 
@@ -67,7 +68,8 @@ if(HARMO_BUILD_APP)
         source/plugin/CircleComponent.cpp
         source/plugin/Preferences.cpp
         source/plugin/ShapesPanel.cpp
-        source/plugin/ProgressionStrip.cpp)
+        source/plugin/ProgressionStrip.cpp
+        source/plugin/SuggestionsPanel.cpp)
     target_sources(Harmo PRIVATE ${HARMO_PLUGIN_SOURCES})
 
     target_compile_definitions(Harmo PUBLIC
@@ -99,6 +101,7 @@ if(HARMO_BUILD_TESTS)
         tests/theory/CircleTests.cpp
         tests/theory/VoicingTests.cpp
         tests/theory/ScaleTests.cpp
+        tests/theory/SuggestTests.cpp
         tests/model/SongTests.cpp
         tests/audio/ChordSchedulerTests.cpp)
     target_link_libraries(harmo_tests PRIVATE harmo_theory Catch2::Catch2WithMain)

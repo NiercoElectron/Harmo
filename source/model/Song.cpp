@@ -89,11 +89,15 @@ void Song::addCopy()
 void Song::addDegree(int degree, bool withSeventh)
 {
     const auto diatonic = diatonicChord(mode, degree, withSeventh);
+    addChord(diatonic.root, diatonic.points);
+}
 
+void Song::addChord(int root, const std::vector<int>& points)
+{
     ProgressionChord chord;
-    for (const int point : diatonic.points)
-        chord.marked[static_cast<size_t>(point)] = true;
-    chord.root = {diatonic.root, false};
+    for (const int point : points)
+        chord.marked[static_cast<size_t>(((point % 12) + 12) % 12)] = true;
+    chord.root = {root, false};
     chord.shape = shapeOf(chord.read());
 
     insert(chord);
@@ -109,6 +113,23 @@ void Song::removeSelected()
         selected.reset();
     else if (*selected >= chords.size())
         selected = chords.size() - 1;
+}
+
+void Song::remove(size_t chord)
+{
+    if (chord >= chords.size())
+        return;
+    if (selected == chord)
+    {
+        removeSelected();
+        return;
+    }
+
+    chords.erase(chords.begin() + static_cast<std::ptrdiff_t>(chord));
+
+    // The chords after the one removed moved back by one, the selected one too.
+    if (selected && *selected > chord)
+        selected = *selected - 1;
 }
 
 void Song::move(size_t from, size_t to)

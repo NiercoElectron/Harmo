@@ -7,13 +7,17 @@
 
 namespace
 {
-constexpr int widest = 96;
-constexpr int narrowest = 56;
+constexpr int widest = 120;
+constexpr int narrowest = 64;
 constexpr int gap = 8;
 constexpr int addWidth = 40;
 
 // A drag starts after the mouse moved this far, so a plain click never moves a chord.
 constexpr int dragDistance = 6;
+
+// The × in the corner of a chord: its size, and how far from the corner.
+constexpr int removeSize = 20;
+constexpr int removeInset = 4;
 
 juce::String fromStd(const std::string& text)
 {
@@ -58,6 +62,12 @@ juce::Rectangle<int> ProgressionStrip::chordBounds(size_t chord) const
 {
     const int width = chordWidth();
     return {static_cast<int>(chord) * (width + gap), 0, width, getHeight()};
+}
+
+juce::Rectangle<int> ProgressionStrip::removeBounds(size_t chord) const
+{
+    const auto bounds = chordBounds(chord);
+    return {bounds.getRight() - removeInset - removeSize, bounds.getY() + removeInset, removeSize, removeSize};
 }
 
 int ProgressionStrip::chordAt(juce::Point<int> position) const
@@ -126,12 +136,24 @@ void ProgressionStrip::paint(juce::Graphics& g)
         const auto name = description.name.empty() ? juce::String("-") : fromStd(description.name);
 
         g.setColour(colours::text);
-        g.setFont(juce::FontOptions(18.0f, juce::Font::bold));
+        g.setFont(juce::FontOptions(22.0f, juce::Font::bold));
         g.drawFittedText(name, area.removeFromTop(area.getHeight() * 0.62f).toNearestInt(), juce::Justification::centredBottom,
                          1);
         g.setColour(colours::quiet);
-        g.setFont(juce::FontOptions(13.0f));
+        g.setFont(juce::FontOptions(14.0f));
         g.drawText(fromStd(description.degree), area, juce::Justification::centredTop);
+
+        // The × only on the chord under the mouse, so the row stays clean, and not while a chord is dragged.
+        if (hovered == static_cast<int>(i) && !dragging)
+        {
+            const auto cross = removeBounds(i).toFloat();
+            g.setColour(colours::ring.withAlpha(0.6f));
+            g.fillEllipse(cross);
+            g.setColour(colours::text);
+            const auto inner = cross.reduced(6.5f);
+            g.drawLine({inner.getTopLeft(), inner.getBottomRight()}, 1.6f);
+            g.drawLine({inner.getBottomLeft(), inner.getTopRight()}, 1.6f);
+        }
     }
 
     // Where a dragged chord would land.
@@ -151,6 +173,17 @@ void ProgressionStrip::mouseDown(const juce::MouseEvent& event)
     const int chord = chordAt(event.getPosition());
     if (chord < 0)
         return;
+
+    // The × removes its chord without selecting it or playing anything.
+    if (removeBounds(static_cast<size_t>(chord)).contains(event.getPosition()))
+    {
+        song.remove(static_cast<size_t>(chord));
+        hovered = chordAt(event.getPosition());
+        refresh();
+        if (onRemove)
+            onRemove();
+        return;
+    }
 
     song.selected = static_cast<size_t>(chord);
     dragged = static_cast<size_t>(chord);
@@ -184,4 +217,19 @@ void ProgressionStrip::mouseUp(const juce::MouseEvent&)
     dragging = false;
     dragged.reset();
     refresh();
+}
+
+void ProgressionStrip::mouseMove(const juce::MouseEvent& event)
+{
+    const int chord = chordAt(event.getPosition());
+    if (chord == hovered)
+        return;
+    hovered = chord;
+    repaint();
+}
+
+void ProgressionStrip::mouseExit(const juce::MouseEvent&)
+{
+    hovered = -1;
+    repaint();
 }

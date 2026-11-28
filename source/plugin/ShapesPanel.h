@@ -1,4 +1,4 @@
-// The ready shapes (decision 16): a column of buttons next to the circle, one per chord Harmo knows, in groups (Triads,
+// The ready shapes (decision 16): buttons under the circle, in the side panel (decision 19), one per chord Harmo knows, in groups (Triads,
 // Sixths, Sevenths, Ninths). A click puts the shape on the circle at the chord's root; the shape on the circle stays
 // lit while its notes are still that shape.
 
@@ -22,10 +22,16 @@ public:
     // Lights the button of the shape on the circle, or none.
     void showShape(std::optional<size_t> shape);
 
+    // How tall the buttons are when laid out in this width, so the window gives them the room they need.
+    static int heightFor(int width);
+
     void paint(juce::Graphics&) override;
     void resized() override;
 
 private:
+    // Places every button and group name in a width, and gives the height they take. Without a panel, only measures.
+    static int layOut(int width, ShapesPanel* panel);
+
     std::vector<std::unique_ptr<juce::TextButton>> buttons;
 
     // Where each group's name is written, worked out in resized.

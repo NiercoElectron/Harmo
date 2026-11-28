@@ -24,7 +24,8 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
 - **Status:** planned
 - **Decision:** a tonic is chosen, and a chromatic circle of the 12 intervals from it (1, b2, 2, b3, 3, 4, #4, 5, b6, 6,
   b7, 7) is where each chord is built: clicking the notes, or choosing a ready shape (maj7, m7, sus4…). Harmo names the
-  chord that was built, with its degree.
+  chord that was built, with its degree. Since [decision 19](#19-the-progression-in-the-center-and-what-could-come-next)
+  the circle is a tool on the side for changing a chord; the progression is the center.
 - **Why:** it was my idea. Claude pointed out what makes it fast: on the circle each kind of chord is a fixed shape (a
   major triad is always the same triangle), so changing the root is only turning the shape.
 - **Ideas around it (from Claude, not decided):** the degrees from the tonic on an outer ring while each note shows its
@@ -312,6 +313,51 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
   chord, stopping, and a click stopping the progression. `SoundTests.cpp` plays two chords as a DAW would and checks the
   second sounds after a bar. `WindowTests.cpp` builds the window without a screen, presses 1, 6, Shift+2, Shift+5, the
   left arrow and Delete, and saves a picture of it: C Am Dm7 G7, with Dm7 on the circle.
+
+## 19. The progression in the center, and what could come next
+
+- **Date:** 2026-11-28
+- **Status:** adopted
+- **Decision:** I put aside the idea of the circle as the center of Harmo. **The progression is the center**: it starts
+  from a tonic and works in that key, and **each chord has suggestions of what could come next**. The circle becomes a
+  tool to change a chord. I chose each part from Claude's options:
+  - **The circle on the side**: the progression and its suggestions take the middle of the window; the circle, the key
+    to its colours and the ready shapes go to a panel on the right, always there, editing the selected chord.
+  - **The suggestions follow the selected chord**: a row of cards under the progression. A click adds a card just
+    after the selected chord and plays it, which makes it the new selected chord, with its own suggestions. Suggesting
+    only after the last chord was left out. At first the mouse resting on a card played it too; I had it taken out the
+    same day, because it confused me, and asked for **a right click to play a card** without adding it. The tooltip
+    says so.
+  - **A × in the corner of each chord**, shown on the chord under the mouse, removes it, besides Delete. Claude had
+    offered it or a right-click menu; I chose the ×. The selected chord stays selected, unless it is the one removed.
+  - **Four kinds of suggestions**, all of them: chords of the key, secondary dominants, borrowed chords and tritone
+    substitutions.
+  - **Each card says its move** under the chord's name: `ii → V`, `V7/ii`, `iv from minor`, `subV7`. Grouping the
+    cards under titles, or showing only the chords, were left out.
+- **The rules, suggested by Claude** (to change as I use them):
+  - **In the key**, up to 4: the chords of the scale the root moves to, the strongest moves first: down a fifth, up a
+    fifth, up a step, down a step, down a third. A dominant seventh also tries a half step down, so Db7 goes to C.
+    Diminished triads are left out. A chord with a seventh gets seventh chords; a triad gets triads.
+  - **Secondary dominants**, up to 3: the V7 of each chord above, when it isn't already in the scale (G7 in C major
+    is the key's own V7).
+  - **Borrowed chords**, up to 3: in a scale with a major third, from the minor on the same tonic (iv, bVII, bVI,
+    bIII, the most used first); in a scale with a minor third, from the major (V, IV). A chord already in the scale
+    isn't borrowed, like bVII in Mixolydian.
+  - **Tritone substitutions**, up to 2: the dominant seventh a half step above each chord of the key above, the one
+    going home first.
+- **Why:** what I want to do faster is build progressions, so the progression must be what I look at. The suggestions
+  make the next chord a click away, and the name of each move teaches why it works.
+- **How:** the rules are plain C++ ([Suggest.h](../source/theory/Suggest.h)), working on points counted from the
+  tonic, so they are the same in every key. The cards are [SuggestionsPanel.cpp](../source/plugin/SuggestionsPanel.cpp);
+  the mouse resting on a card lights it and shows a sentence on why the move works, without playing it. The chords of
+  the progression are bigger, and the window starts at 1100 by 780.
+- **Checked (2026-11-28):** 90 tests pass. `SuggestTests.cpp` checks what comes after I, ii7 and V7 in C major (F G Dm
+  Am; C7 D7 A7; Fm Bb Ab; Gb7 Ab7 after C, and G7 Am7 Em7 Cmaj7 … Db7 after Dm7), that D7 goes first to G7 and Db7 to
+  Cmaj7, the minor key (Fm Gm Bb Ab after Cm, with G and F from major), bVII as a chord of Mixolydian, and that every
+  suggestion in every mode is a chord Harmo can name. `SongTests.cpp` checks a suggestion added after the selected
+  chord keeps its root (A, C, E, G stays Am7), and that the × removes a chord before, after or at the selected one,
+  keeping the right chord selected. `WindowTests.cpp` presses the keys, checks that ii → V is the first
+  card after Dm7, chooses subV7 (C#7) and saves a picture of the window.
 
 ## Open questions
 

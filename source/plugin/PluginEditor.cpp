@@ -19,7 +19,7 @@ constexpr int timerHz = 30;
 
 HarmoEditor::HarmoEditor(HarmoProcessor& processor)
     : AudioProcessorEditor(&processor), harmoProcessor(processor), song(processor.getSong()),
-      progression(song, *preferences), circle(song, *preferences)
+      progression(song, *preferences), nextChords(song, *preferences), circle(song, *preferences)
 {
     // The window takes the keys, so its buttons don't: a button that kept the focus would be pressed again by the
     // space bar.
@@ -89,7 +89,20 @@ HarmoEditor::HarmoEditor(HarmoProcessor& processor)
         playSelected();
     };
     progression.onMove = [this] { showSong(); };
+    progression.onRemove = [this] { showSong(); };
     addAndMakeVisible(progression);
+
+    // What could come next (decision 19): a click on a card adds it after the selected chord and plays it; a right
+    // click only plays it.
+    nextChords.onHear = [this](const harmo::Suggestion& suggestion) {
+        harmoProcessor.playChord(harmo::voiceChord(song.tonic, SuggestionsPanel::read(suggestion)));
+    };
+    nextChords.onChoose = [this](const harmo::Suggestion& suggestion) {
+        song.addChord(suggestion.root, suggestion.points);
+        showSong();
+        playSelected();
+    };
+    addAndMakeVisible(nextChords);
 
     // Every change of the chord on the circle plays it (decision 17).
     circle.onChange = [this] {
@@ -114,8 +127,8 @@ HarmoEditor::HarmoEditor(HarmoProcessor& processor)
     showSong();
 
     setResizable(true, true);
-    setResizeLimits(720, 640, 2400, 2400);
-    setSize(980, 760);
+    setResizeLimits(900, 680, 2400, 2400);
+    setSize(1100, 780);
 
     startTimerHz(timerHz);
 }
@@ -152,6 +165,7 @@ void HarmoEditor::showSong()
 {
     circle.refresh();
     progression.refresh();
+    nextChords.refresh();
     const auto* chord = song.selectedChord();
     shapes.showShape(chord != nullptr ? chord->shape : std::nullopt);
 }
@@ -234,6 +248,7 @@ void HarmoEditor::showAccidentals()
 
     circle.repaint();
     progression.repaint();
+    nextChords.repaint();
 }
 
 void HarmoEditor::paint(juce::Graphics& g)
@@ -247,7 +262,7 @@ void HarmoEditor::paint(juce::Graphics& g)
     for (const auto role : {harmo::Role::root, harmo::Role::third, harmo::Role::fifth, harmo::Role::seventh,
                             harmo::Role::other})
     {
-        const auto item = area.removeFromLeft(96);
+        const auto item = area.removeFromLeft(legendArea.getWidth() / 5);
         g.setColour(colours::forRole(role));
         g.fillEllipse(item.withWidth(10).withSizeKeepingCentre(10, 10).toFloat());
         g.setColour(colours::quiet);
@@ -272,13 +287,17 @@ void HarmoEditor::resized()
     playButton.setBounds(top.removeFromLeft(88));
 
     area.removeFromTop(16);
-    progression.setBounds(area.removeFromTop(60));
-    area.removeFromTop(8);
 
-    legendArea = area.removeFromBottom(24);
+    // The tools on the right: the circle, the key to its colours under it, and the ready shapes at the bottom.
+    auto side = area.removeFromRight(juce::jlimit(340, 440, area.getWidth() * 2 / 5));
+    area.removeFromRight(24);
+    shapes.setBounds(side.removeFromBottom(ShapesPanel::heightFor(side.getWidth())));
+    side.removeFromBottom(12);
+    legendArea = side.removeFromBottom(24);
+    circle.setBounds(side);
 
-    // The ready shapes in a column on the right, the circle in what is left.
-    auto shapesArea = area.removeFromRight(240);
-    shapes.setBounds(shapesArea.withTrimmedTop(16));
-    circle.setBounds(area.withTrimmedRight(16));
+    // The progression in the middle, and what could come next under it.
+    progression.setBounds(area.removeFromTop(88));
+    area.removeFromTop(20);
+    nextChords.setBounds(area);
 }

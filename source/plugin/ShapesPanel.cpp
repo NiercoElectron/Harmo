@@ -7,7 +7,8 @@
 
 namespace
 {
-constexpr int columns = 3;
+// Buttons narrower than this would cut names like m(maj7).
+constexpr int narrowestButton = 72;
 constexpr int buttonHeight = 28;
 constexpr int gap = 4;
 constexpr int titleHeight = 24;
@@ -48,11 +49,23 @@ void ShapesPanel::paint(juce::Graphics& g)
 
 void ShapesPanel::resized()
 {
-    // Each group starts with its name, then its buttons, three to a row.
-    const auto& shapes = harmo::chordShapes();
-    const int buttonWidth = (getWidth() - gap * (columns - 1)) / columns;
+    layOut(getWidth(), this);
+}
 
-    groupTitles.clear();
+int ShapesPanel::heightFor(int width)
+{
+    return layOut(width, nullptr);
+}
+
+int ShapesPanel::layOut(int width, ShapesPanel* panel)
+{
+    // Each group starts with its name, then its buttons, as many to a row as fit, three at least.
+    const auto& shapes = harmo::chordShapes();
+    const int columns = juce::jmax(3, (width + gap) / (narrowestButton + gap));
+    const int buttonWidth = (width - gap * (columns - 1)) / columns;
+
+    if (panel != nullptr)
+        panel->groupTitles.clear();
     int y = 0;
     int column = 0;
 
@@ -63,7 +76,8 @@ void ShapesPanel::resized()
         {
             if (i > 0)
                 y += buttonHeight + gap;
-            groupTitles.emplace_back(shapes[i].group, juce::Rectangle<int>(0, y, getWidth(), titleHeight - 6));
+            if (panel != nullptr)
+                panel->groupTitles.emplace_back(shapes[i].group, juce::Rectangle<int>(0, y, width, titleHeight - 6));
             y += titleHeight;
             column = 0;
         }
@@ -73,7 +87,9 @@ void ShapesPanel::resized()
             column = 0;
         }
 
-        buttons[i]->setBounds(column * (buttonWidth + gap), y, buttonWidth, buttonHeight);
+        if (panel != nullptr)
+            panel->buttons[i]->setBounds(column * (buttonWidth + gap), y, buttonWidth, buttonHeight);
         ++column;
     }
+    return y + buttonHeight;
 }
