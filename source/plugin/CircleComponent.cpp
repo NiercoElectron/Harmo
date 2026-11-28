@@ -91,18 +91,27 @@ void CircleComponent::mouseDown(const juce::MouseEvent& event)
 
     auto& marked = state.marked[static_cast<size_t>(point)];
 
-    if (event.mods.isPopupMenu())
+    if (event.mods.isPopupMenu() && state.shape)
     {
-        // A right click makes the note the root, marking it if it wasn't.
+        // A ready shape goes along with a right click: Dm7 becomes Fm7 (decision 16).
+        state.placeShape(*state.shape, point);
+    }
+    else if (event.mods.isPopupMenu())
+    {
+        // Notes marked by hand keep their place, and the note becomes the root, marked if it wasn't (decision 14).
         marked = true;
         state.root = {point, true};
     }
     else
     {
+        // The notes are no longer the ready shape that was placed.
         marked = !marked;
+        state.shape.reset();
     }
 
     refresh();
+    if (onChange)
+        onChange();
 }
 
 void CircleComponent::paint(juce::Graphics& g)

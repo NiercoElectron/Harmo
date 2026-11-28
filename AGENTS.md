@@ -128,7 +128,10 @@ A feature isn't finished until these are updated:
 - **The first build downloads JUCE** and takes several minutes; later ones are much faster. It needs the internet the
   first time.
 - **A DAW keeps the plugin file open** while it runs: close it before building the VST3 again, or the build fails to
-  write it.
+  write it. The same goes for the app: a `Harmo.exe` left open makes the build fail with LNK1168. Ask the maintainer to
+  close it; never close his programs yourself.
+- **Test names in plain ASCII.** CTest on Windows passes a test's name through the console, which mangles letters like
+  ø or °, and then the test is "not found" and counted as failed. Those letters are fine inside the tests.
 
 ## Versions and releases
 

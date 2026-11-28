@@ -50,4 +50,9 @@ struct CircleReading
 // Reads the marked points, given the root as it was before. Points outside 0 to 11 are brought into one octave, and a
 // point marked twice counts once.
 CircleReading readCircle(const std::vector<int>& markedPoints, RootChoice previousRoot);
+
+struct ChordShape;
+
+// The points a ready shape marks with its root on a point (decision 16): a minor seventh on 2 marks 2, 5, 9 and 0.
+std::vector<int> placeShape(const ChordShape& shape, int rootPoint);
 } // namespace harmo

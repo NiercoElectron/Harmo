@@ -1,12 +1,13 @@
 // Harmo's window, the same in the app and inside a DAW, drawn with JUCE (decision 11). For now it holds the tonic
-// selector, the choice of sharps or flats for note names (decision 15), the circle of intervals (decision 14) and the
-// key to the circle's colours.
+// selector, the choice of sharps or flats for note names (decision 15), the circle of intervals (decision 14) with the
+// ready shapes next to it (decision 16), and the key to the circle's colours.
 
 #pragma once
 
 #include "plugin/CircleComponent.h"
 #include "plugin/PluginProcessor.h"
 #include "plugin/Preferences.h"
+#include "plugin/ShapesPanel.h"
 
 class HarmoEditor final : public juce::AudioProcessorEditor, private juce::ChangeListener
 {
@@ -44,6 +45,7 @@ private:
     juce::TextButton sharpsButton;
     juce::TextButton flatsButton;
     CircleComponent circle;
+    ShapesPanel shapes;
 
     // Where the key to the colours is drawn, under the circle.
     juce::Rectangle<int> legendArea;

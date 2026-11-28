@@ -20,7 +20,7 @@ TEST_CASE("Chords are named in their key")
     CHECK(chordName(c, interval("5"), notes({"1", "3", "5", "b7"})) == "G7");
     CHECK(chordName(c, interval("5"), notes({"1", "4", "5", "b7"})) == "G7sus4");
     CHECK(chordName(c, interval("b7"), notes({"1", "3", "5"})) == "Bb");
-    CHECK(chordName(c, interval("7"), notes({"1", "b3", "b5", "b7"})) == "Bm7b5");
+    CHECK(chordName(c, interval("7"), notes({"1", "b3", "b5", "b7"})) == "Bø7");
 
     CHECK(chordName(note("Db"), interval("5"), notes({"1", "3", "5"})) == "Ab");
     CHECK(chordName(note("F#"), interval("7"), notes({"1", "b3", "b5"})) == "E#dim");

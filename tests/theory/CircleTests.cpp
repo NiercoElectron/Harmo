@@ -60,9 +60,9 @@ TEST_CASE("Going round from the tonic, the first root that gives a name wins")
     // C, E, G and A are C6 or Am7: with no root before, C comes first.
     CHECK(nameInC(readCircle({0, 4, 7, 9}, {})) == "C6");
 
-    // B, D, F and A are Dm6 or Bm7b5: D comes before B.
+    // B, D, F and A are Dm6 or Bø7: D comes before B.
     CHECK(nameInC(readCircle({11, 2, 5, 9}, {})) == "Dm6");
-    CHECK(nameInC(readCircle({11, 2, 5, 9}, {11, true})) == "Bm7b5");
+    CHECK(nameInC(readCircle({11, 2, 5, 9}, {11, true})) == "Bø7");
 }
 
 TEST_CASE("The root it had stays while it still gives a name")
@@ -173,4 +173,64 @@ TEST_CASE("Chords are matched by semitones, in any order and octave")
     CHECK(m7->suffix == "m7");
     CHECK_FALSE(matchChord({0, 1, 2}).has_value());
     CHECK(matchChord({0, 16, 7})->suffix == "");
+}
+
+TEST_CASE("The ready shapes come in four groups, in order")
+{
+    const auto& shapes = chordShapes();
+    REQUIRE(shapes.size() == 21);
+
+    std::vector<std::string> groups;
+    for (const auto& shape : shapes)
+    {
+        if (groups.empty() || groups.back() != shape.group)
+            groups.push_back(shape.group);
+    }
+    CHECK(groups == std::vector<std::string>{"Triads", "Sixths", "Sevenths", "Ninths"});
+
+    CHECK(shapes.front().label == "maj");
+    CHECK(shapes.front().suffix == "");
+    CHECK(shapes.at(1).label == "m");
+}
+
+// Test names stay in plain ASCII: CTest on Windows mangles other letters, like ø, and then finds no test.
+TEST_CASE("The half-diminished chord has its own symbol")
+{
+    CHECK(nameInC(readCircle({11, 2, 5, 9}, {11, true})) == "Bø7");
+}
+
+TEST_CASE("A ready shape marks its notes from its root")
+{
+    const auto& shapes = chordShapes();
+    const auto find = [&](std::string_view suffix) -> const ChordShape& {
+        for (const auto& shape : shapes)
+        {
+            if (shape.suffix == suffix)
+                return shape;
+        }
+        FAIL("no shape " << suffix);
+        return shapes.front();
+    };
+
+    CHECK(placeShape(find("m7"), 2) == std::vector<int>{0, 2, 5, 9});
+    CHECK(placeShape(find(""), 0) == std::vector<int>{0, 4, 7});
+    CHECK(placeShape(find("9"), 7) == std::vector<int>{2, 5, 7, 9, 11});
+    CHECK(placeShape(find("dim7"), 11) == std::vector<int>{2, 5, 8, 11});
+}
+
+TEST_CASE("Every ready shape on every root is read back as itself")
+{
+    // With its root as the root before, the circle names each shape by its own name, even the ones that are also
+    // another chord (C6 and Am7, Dm6 and Bø7) or that look the same from every note (dim7, aug).
+    for (const auto& shape : chordShapes())
+    {
+        for (int root = 0; root < 12; ++root)
+        {
+            INFO("shape " << shape.label << " on point " << root);
+            const auto reading = readCircle(placeShape(shape, root), {root, false});
+            CHECK(reading.root.point == root);
+            CHECK(reading.suffix == shape.suffix);
+            CHECK(reading.intervals().size() == shape.notes.size());
+        }
+    }
 }

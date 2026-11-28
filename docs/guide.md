@@ -31,9 +31,21 @@ diminished and **A** augmented. Around the circle they are R, m2, M2, m3, M3, P4
 
 In a DAW, the circle stays as it was when the plugin's window is closed and opened again.
 
+### Ready shapes
+
+The buttons to the right of the circle are every chord Harmo knows, in groups: **Triads**, **Sixths**, **Sevenths** and
+**Ninths**. The half-diminished chord is **ø7**.
+
+- **Click a shape** to put it on the circle, on the chord's root, in place of the notes that were there. On an empty
+  circle it goes on the tonic. Its button stays lit.
+- **Right click a note** while a shape is lit to carry the shape there: Dm7, then a right click on F, is Fm7.
+- **Click a note** to change the notes by hand: the shape turns off, and a right click again only makes a note the root.
+
 ## All shortcuts
 
-| Action                     | What it does                  |
-| -------------------------- | ----------------------------- |
-| Click a note on the circle | Marks or unmarks it           |
-| Right click a note         | Makes it the root, marking it |
+| Action                               | What it does                  |
+| ------------------------------------ | ----------------------------- |
+| Click a note on the circle           | Marks or unmarks it           |
+| Right click a note                   | Makes it the root, marking it |
+| Click a ready shape                  | Puts it on the chord's root   |
+| Right click a note, with a shape lit | Carries the shape there       |

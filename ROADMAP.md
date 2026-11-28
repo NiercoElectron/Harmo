@@ -11,7 +11,6 @@ Want something that isn't here? Open an issue with **Idea**, and say how you do 
   circle.
 - **The progression**: add, select, remove and drag chords to change their order, with the circle building the chord
   that is selected.
-- **Ready shapes on the circle** (maj7, m7, sus4…): choose a shape and click its root.
 - **Keys 1 to 7** to add the chords of the scale.
 - **Time**: a time signature, BPM with a metronome, a length for each chord and the progression laid out in bars,
   played in a loop.

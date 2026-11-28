@@ -15,8 +15,11 @@ class CircleComponent final : public juce::Component
 public:
     CircleComponent(CircleState& state, const Preferences& preferences);
 
-    // Reads the circle again, after something outside it changed, like the tonic.
+    // Reads the circle again, after something outside it changed, like the tonic or a ready shape.
     void refresh();
+
+    // Called after a click changed the circle, so the window can show it elsewhere (the lit ready shape).
+    std::function<void()> onChange;
 
     void paint(juce::Graphics&) override;
     void mouseDown(const juce::MouseEvent&) override;

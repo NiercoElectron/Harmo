@@ -12,6 +12,25 @@
 
 namespace harmo
 {
+// A kind of chord Harmo knows, as a ready shape for the circle (decision 16).
+struct ChordShape
+{
+    // The part of the name after the root: "m7", "ø7", or nothing for a major triad.
+    std::string suffix;
+
+    // The text on its button: the suffix, or "maj" for the major triad.
+    std::string label;
+
+    // The group it is shown in: "Triads", "Sixths", "Sevenths" or "Ninths".
+    std::string group;
+
+    // Its notes as intervals from the root, spelled as a musician would.
+    std::vector<Interval> notes;
+};
+
+// Every chord Harmo knows, in the order of the ready shapes, group by group.
+const std::vector<ChordShape>& chordShapes();
+
 // The part of a chord's name after its root: "m7", "maj7", "sus4", or nothing for a major triad. The notes can come in
 // any order. Gives nothing for a set of notes Harmo doesn't know a name for yet.
 std::optional<std::string> chordSuffix(const std::vector<Interval>& notes);

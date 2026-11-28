@@ -98,4 +98,14 @@ CircleReading readCircle(const std::vector<int>& markedPoints, RootChoice previo
 
     return reading;
 }
+
+std::vector<int> placeShape(const ChordShape& shape, int rootPoint)
+{
+    std::vector<int> points;
+    for (const auto& note : shape.notes)
+        points.push_back(wrapOctave(rootPoint + note.semitones()));
+    std::sort(points.begin(), points.end());
+    points.erase(std::unique(points.begin(), points.end()), points.end());
+    return points;
+}
 } // namespace harmo

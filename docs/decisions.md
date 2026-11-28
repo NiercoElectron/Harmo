@@ -183,7 +183,7 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
   - **A tonic selector** above the circle now; the scale comes with the progression.
   - **The spelling comes from the chord recognized**: three notes 0, 3 and 6 semitones apart make a diminished chord,
     so the 6 is a b5. With no name, the circle's own spelling: 1, b2, 2, b3, 3, 4, b5, 5, b6, 6, b7, 7.
-  - **Ready shapes** (maj7, m7, sus4…) come in the next step.
+  - **Ready shapes** (maj7, m7, sus4…) come in the next step (decision 16).
 - **Why:** the circle is the heart of the idea, and it can be tried with the eyes before Harmo makes any sound.
 - **How:** the music theory reads the circle ([Circle.h](../source/theory/Circle.h)): it recognizes chords by
   semitones (`matchChord`), finds the root, spells the notes and gives each its role. When no root was there before,
@@ -219,6 +219,33 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
 - **Checked (2026-11-28):** 34 tests pass. `IntervalTests.cpp` checks every interval name from R to M13 and the
   circle's twelve; `NoteTests.cpp` checks the names with sharps and with flats. In the app, the circle shows R, m2, M2…
   around it, R, m3, P5 and m7 inside Dm7, and C#, D#, F#; pressing ♭ turns them into Db, Eb, Gb, and ♯ back.
+
+## 16. Ready shapes
+
+- **Date:** 2026-11-28
+- **Status:** adopted
+- **Decision:** the 21 chords Harmo knows are buttons in a column to the right of the circle, in groups: triads (maj,
+  m, dim, aug, sus2, sus4, 5), sixths (6, m6), sevenths (7, maj7, m7, m(maj7), ø7, dim7, 7sus4) and ninths (add9,
+  m(add9), 9, maj9, m9). I chose each part from Claude's options:
+  - **A shape goes on the chord's root**, or on the tonic when the circle is empty, in place of the notes that were
+    there. One click when the root is already right. The other option was to choose the shape and then click its root.
+  - **A right click carries the shape** to another note while its button is lit: Dm7, then a right click on F, is
+    Fm7. With notes marked by hand, a right click still only makes a note the root (decision 14). A left click that
+    changes the notes turns the shape off.
+  - **All of them, in groups**, rather than only the ten most used.
+  - **The half-diminished chord is written ø7**, not m7b5: no flat (decision 15). Its degree stays vii°, as the
+    seventh doesn't show in degrees.
+- **Why:** building a chord with one click, and moving it by turning it, is the speed the circle promised.
+- **How:** the list of shapes is the same list Harmo names chords with (`chordShapes` in
+  [Chord.h](../source/theory/Chord.h)), so a shape and its name can't disagree; `placeShape` in
+  [Circle.h](../source/theory/Circle.h) marks its points. The buttons are in
+  [ShapesPanel.cpp](../source/plugin/ShapesPanel.cpp); the window is wider (980 points) to make room for them.
+- **Checked (2026-11-28):** 38 tests pass. `CircleTests.cpp` checks the four groups in order, the points of a few
+  shapes (m7 on D, 9 on G, dim7 on B), ø7, and that every shape on every one of the 12 roots is read back as itself,
+  even C6 against Am7, Dm6 against Bø7, and dim7 and aug, which look the same from every note. In the app: m7 on an
+  empty circle gives Cm7; a right click on D carries it to Dm7, with m7 lit; ø7 then gives Dø7, ii° in C; a left click
+  on G turns the shape off. Claude found that CTest on Windows can't run a test whose name has ø in it (the console
+  mangles it), so test names stay in plain ASCII (AGENTS.md).
 
 ## Open questions
 

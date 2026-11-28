@@ -10,39 +10,54 @@ namespace harmo
 {
 namespace
 {
-struct KnownChord
+struct ShapeText
 {
     std::string_view suffix;
+    std::string_view group;
     std::vector<std::string_view> notes;
 };
 
-// The chords Harmo can name, by their notes as intervals from the root. More are added as the circle needs them.
-const std::vector<KnownChord>& knownChords()
+// The chords Harmo can name, by their notes as intervals from the root, in the groups and the order the ready shapes
+// are shown in (decision 16). More are added as the circle needs them.
+std::vector<ChordShape> makeShapes()
 {
-    static const std::vector<KnownChord> chords{
-        {"", {"1", "3", "5"}},
-        {"m", {"1", "b3", "5"}},
-        {"dim", {"1", "b3", "b5"}},
-        {"aug", {"1", "3", "#5"}},
-        {"sus2", {"1", "2", "5"}},
-        {"sus4", {"1", "4", "5"}},
-        {"5", {"1", "5"}},
-        {"6", {"1", "3", "5", "6"}},
-        {"m6", {"1", "b3", "5", "6"}},
-        {"7", {"1", "3", "5", "b7"}},
-        {"maj7", {"1", "3", "5", "7"}},
-        {"m7", {"1", "b3", "5", "b7"}},
-        {"m(maj7)", {"1", "b3", "5", "7"}},
-        {"m7b5", {"1", "b3", "b5", "b7"}},
-        {"dim7", {"1", "b3", "b5", "bb7"}},
-        {"7sus4", {"1", "4", "5", "b7"}},
-        {"add9", {"1", "3", "5", "9"}},
-        {"m(add9)", {"1", "b3", "5", "9"}},
-        {"9", {"1", "3", "5", "b7", "9"}},
-        {"maj9", {"1", "3", "5", "7", "9"}},
-        {"m9", {"1", "b3", "5", "b7", "9"}},
+    static const std::vector<ShapeText> texts{
+        {"", "Triads", {"1", "3", "5"}},
+        {"m", "Triads", {"1", "b3", "5"}},
+        {"dim", "Triads", {"1", "b3", "b5"}},
+        {"aug", "Triads", {"1", "3", "#5"}},
+        {"sus2", "Triads", {"1", "2", "5"}},
+        {"sus4", "Triads", {"1", "4", "5"}},
+        {"5", "Triads", {"1", "5"}},
+        {"6", "Sixths", {"1", "3", "5", "6"}},
+        {"m6", "Sixths", {"1", "b3", "5", "6"}},
+        {"7", "Sevenths", {"1", "3", "5", "b7"}},
+        {"maj7", "Sevenths", {"1", "3", "5", "7"}},
+        {"m7", "Sevenths", {"1", "b3", "5", "b7"}},
+        {"m(maj7)", "Sevenths", {"1", "b3", "5", "7"}},
+        // The half-diminished chord, written ø7 rather than m7b5 (decision 16).
+        {"ø7", "Sevenths", {"1", "b3", "b5", "b7"}},
+        {"dim7", "Sevenths", {"1", "b3", "b5", "bb7"}},
+        {"7sus4", "Sevenths", {"1", "4", "5", "b7"}},
+        {"add9", "Ninths", {"1", "3", "5", "9"}},
+        {"m(add9)", "Ninths", {"1", "b3", "5", "9"}},
+        {"9", "Ninths", {"1", "3", "5", "b7", "9"}},
+        {"maj9", "Ninths", {"1", "3", "5", "7", "9"}},
+        {"m9", "Ninths", {"1", "b3", "5", "b7", "9"}},
     };
-    return chords;
+
+    std::vector<ChordShape> shapes;
+    for (const auto& text : texts)
+    {
+        ChordShape shape;
+        shape.suffix = std::string(text.suffix);
+        shape.label = text.suffix.empty() ? "maj" : std::string(text.suffix);
+        shape.group = std::string(text.group);
+        for (const auto note : text.notes)
+            shape.notes.push_back(*parseInterval(note));
+        shapes.push_back(shape);
+    }
+    return shapes;
 }
 
 // The notes in one fixed order, lowest first, without repeats, so two chords with the same notes compare equal however
@@ -78,18 +93,20 @@ bool contains(const std::vector<Interval>& notes, std::string_view text)
 }
 } // namespace
 
+const std::vector<ChordShape>& chordShapes()
+{
+    static const std::vector<ChordShape> shapes = makeShapes();
+    return shapes;
+}
+
 std::optional<std::string> chordSuffix(const std::vector<Interval>& notes)
 {
     const auto wanted = sortedNotes(notes);
 
-    for (const auto& chord : knownChords())
+    for (const auto& shape : chordShapes())
     {
-        std::vector<Interval> chordNotes;
-        for (const auto text : chord.notes)
-            chordNotes.push_back(*parseInterval(text));
-
-        if (sortedNotes(chordNotes) == wanted)
-            return std::string(chord.suffix);
+        if (sortedNotes(shape.notes) == wanted)
+            return shape.suffix;
     }
 
     return std::nullopt;
@@ -99,18 +116,14 @@ std::optional<ChordMatch> matchChord(const std::vector<int>& semitonesFromRoot)
 {
     const auto wanted = pointsOnCircle(semitonesFromRoot);
 
-    for (const auto& chord : knownChords())
+    for (const auto& shape : chordShapes())
     {
-        ChordMatch match{std::string(chord.suffix), {}};
         std::vector<int> points;
-        for (const auto text : chord.notes)
-        {
-            match.notes.push_back(*parseInterval(text));
-            points.push_back(match.notes.back().semitones());
-        }
+        for (const auto& note : shape.notes)
+            points.push_back(note.semitones());
 
         if (pointsOnCircle(points) == wanted)
-            return match;
+            return ChordMatch{shape.suffix, shape.notes};
     }
 
     return std::nullopt;

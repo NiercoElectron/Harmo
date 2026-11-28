@@ -4,9 +4,11 @@
 
 #pragma once
 
+#include "theory/Chord.h"
 #include "theory/Circle.h"
 
 #include <array>
+#include <optional>
 #include <vector>
 
 struct CircleState
@@ -20,6 +22,21 @@ struct CircleState
 
     // The root, as the last reading of the circle left it.
     harmo::RootChoice root;
+
+    // The ready shape on the circle, by its place in harmo::chordShapes(), while the notes are still that shape
+    // (decision 16). A right click then carries the shape to another root; a left click that changes the notes ends it.
+    std::optional<size_t> shape;
+
+    // Puts a ready shape on the circle with its root on a point, in place of the notes that were there.
+    void placeShape(size_t shapeIndex, int rootPoint)
+    {
+        marked = {};
+        for (const int point : harmo::placeShape(harmo::chordShapes().at(shapeIndex), rootPoint))
+            marked[static_cast<size_t>(point)] = true;
+        // The shape says where its root is, so Harmo keeps it there without the ring of a root chosen by hand.
+        root = {rootPoint, false};
+        shape = shapeIndex;
+    }
 
     std::vector<int> markedPoints() const
     {

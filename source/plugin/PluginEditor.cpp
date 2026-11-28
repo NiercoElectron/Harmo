@@ -44,12 +44,23 @@ HarmoEditor::HarmoEditor(HarmoProcessor& processor)
 
     addAndMakeVisible(circle);
 
+    // A ready shape goes on the chord's root, or on the tonic when the circle is empty (decision 16).
+    shapes.onShapeChosen = [this](size_t shape) {
+        auto& state = harmoProcessor.getCircleState();
+        state.placeShape(shape, state.root.point.value_or(0));
+        circle.refresh();
+        shapes.showShape(state.shape);
+    };
+    circle.onChange = [this] { shapes.showShape(harmoProcessor.getCircleState().shape); };
+    shapes.showShape(harmoProcessor.getCircleState().shape);
+    addAndMakeVisible(shapes);
+
     preferences->addChangeListener(this);
     showAccidentals();
 
     setResizable(true, true);
-    setResizeLimits(480, 520, 2400, 2400);
-    setSize(760, 680);
+    setResizeLimits(720, 560, 2400, 2400);
+    setSize(980, 680);
 }
 
 HarmoEditor::~HarmoEditor()
@@ -114,5 +125,9 @@ void HarmoEditor::resized()
     flatsButton.setBounds(top.removeFromLeft(32));
 
     legendArea = area.removeFromBottom(24);
-    circle.setBounds(area);
+
+    // The ready shapes in a column on the right, the circle in what is left.
+    auto shapesArea = area.removeFromRight(240);
+    shapes.setBounds(shapesArea.withTrimmedTop(16));
+    circle.setBounds(area.withTrimmedRight(16));
 }
