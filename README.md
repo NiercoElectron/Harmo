@@ -1,0 +1,27 @@
+# Harmo
+
+**A free, open source app for building chord progressions fast.**
+
+Harmo is being planned: there is no app to use yet. What it will do, and why each part is the way it is, is in
+[the decisions](docs/decisions.md); what comes first is in [the roadmap](ROADMAP.md).
+
+## The idea
+
+- **Choose a tonic, and build each chord on a circle of intervals.** Click the notes, or choose a ready shape (maj7, m7,
+  sus4…), and Harmo names the chord and its degree. On the circle, each kind of chord is a fixed shape: changing the
+  root is only turning it.
+- **The progression in the middle of the screen**, laid out in bars, with a length for each chord, a time signature and
+  a tempo. It plays in a loop while you change it.
+- **Every chord shown on an instrument**: where to play it on a guitar neck or a keyboard, with the shapes chosen so
+  the hand moves little from one chord to the next.
+- **Change the key** and the whole progression follows.
+- **Projects saved as `.harmo` files**, opened and saved like documents ([the format](docs/file-format.md)).
+
+## Documents
+
+- [The roadmap](ROADMAP.md): what is planned, roughly in order
+- [The decisions](docs/decisions.md): why Harmo is built the way it is, and the questions still open
+- [The `.harmo` file](docs/file-format.md): how a project is saved
+- [The guide](docs/guide.md): how to use Harmo, once there is something to use
+- [Contributing](CONTRIBUTING.md): ideas, bugs and code are welcome
+- [The changelog](CHANGELOG.md): what changed in each version

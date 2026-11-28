@@ -1,0 +1,39 @@
+name: Bug
+description: Something in Harmo doesn't work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, step by step, and what happened instead of what you expected.
+      placeholder: |
+        1. Chose D as the tonic
+        2. Pressed 5 to add the fifth degree
+        3. The chord was named A minor instead of A major
+    validations:
+      required: true
+  - type: input
+    id: code
+    attributes:
+      label: Error code
+      description: If Harmo showed a message with an error code, the code and what is in parentheses after it.
+  - type: input
+    id: version
+    attributes:
+      label: Harmo's version
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: The system and the browser.
+      placeholder: Windows 11, Chrome
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: A screenshot, or a project (.harmo) that shows the problem, helps a lot.

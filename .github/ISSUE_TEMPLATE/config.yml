@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: The roadmap
+    url: https://github.com/NiercoElectron/Harmo/blob/main/ROADMAP.md
+    about: What is planned, roughly in order
+  - name: The decisions
+    url: https://github.com/NiercoElectron/Harmo/blob/main/docs/decisions.md
+    about: Why Harmo is built the way it is, and the questions still open
