@@ -1,11 +1,13 @@
 # Instructions for AI agents
 
-You are working on **Harmo**, an open source app for building chord progressions. Read this whole file before changing
-anything. People contributing by hand should read [CONTRIBUTING.md](CONTRIBUTING.md) instead; these rules include it and
-add what an agent needs.
+You are working on **Harmo**, an open source app for building chord progressions, written in C++ with JUCE, that runs
+on its own and as a plugin inside a DAW. Read this whole file before changing anything. People contributing by hand
+should read [CONTRIBUTING.md](CONTRIBUTING.md) instead; these rules include it and add what an agent needs.
 
-Harmo is being planned: there is no code yet, and the technology isn't chosen (see the open questions at the end of
-[docs/decisions.md](docs/decisions.md)). The rules marked **(once there is code)** are filled in when it is.
+Harmo is being planned: there is no code yet. The language is chosen
+([decision 9](docs/decisions.md#9-c-with-juce)), but how the code is built, tested and laid out isn't (see the open
+questions at the end of [docs/decisions.md](docs/decisions.md)). The rules marked **(once there is code)** are filled in
+when it is.
 
 ## Who decides
 

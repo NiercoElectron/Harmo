@@ -28,8 +28,8 @@ body:
     id: where
     attributes:
       label: Where
-      description: The system and the browser.
-      placeholder: Windows 11, Chrome
+      description: The system, and Harmo on its own or the DAW it runs in.
+      placeholder: Windows 11, inside FL Studio (VST3)
     validations:
       required: true
   - type: textarea

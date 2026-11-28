@@ -8,8 +8,11 @@ intervals, never absolute notes: changing the key of a whole song is changing on
 
 ## Choices behind it
 
-- **JSON text:** easy to read and write in a browser, readable by a person, and easy to compare in git. If audio is
-  ever saved with a project, the `.harmo` file becomes a zip with this JSON inside.
+- **JSON text:** readable by a person, easy to compare in git, and read and written by JUCE's own JSON code. When
+  recorded audio is saved with a project ([decision 8](decisions.md#8-recording)), the `.harmo` file becomes a zip with
+  this JSON and the audio inside.
+- **The same data inside a DAW:** when Harmo runs as a plugin, the DAW saves this same JSON inside its own project, so
+  a song saved in the DAW opens with its progression.
 - **Intervals, not notes:** the root of a chord is an interval from the tonic, and its notes are intervals from the
   root.
 - **Intervals written as text** (`"b3"`, `"#5"`) instead of a number of semitones: it keeps the spelling (`b7` is not
@@ -94,11 +97,13 @@ F/A at 96 BPM.
 
 1. **A new project** asks for the tonic, the scale, the time signature and the BPM (C major, 4/4 and 90 to start
    with).
-2. **Saving**: in Chrome and Edge it writes straight to the file, and Ctrl+S saves again; in other browsers the file is
-   downloaded.
+2. **Saving**: Ctrl+S writes the file, and Save as chooses another one.
 3. **Opening**: choosing a `.harmo` file, or dropping it on the window.
-4. **Autosave** in the browser after every change, so a project closed without saving comes back.
+4. **Autosave** to a copy on the computer after every change, so a project closed without saving comes back.
 5. **Recent projects** on the start screen, and a warning before closing with changes not saved.
+
+Inside a DAW, the plugin has no Save of its own: the DAW saves Harmo with its project. Opening and saving a `.harmo` file
+from the plugin still works, to take a progression from one song to another.
 
 ## Files must keep opening
 

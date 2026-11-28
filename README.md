@@ -17,6 +17,8 @@ Harmo is being planned: there is no app to use yet. What it will do, and why eac
 - **Every chord shown on an instrument**: where to play it on a guitar neck or a keyboard, with the shapes chosen so
   the hand moves little from one chord to the next.
 - **Change the key** and the whole progression follows.
+- **Record** over the progression, play chords on a MIDI keyboard, and export its sound.
+- **On its own or inside your DAW**, as a plugin that sends its chords straight to the song.
 - **Projects saved as `.harmo` files**, opened and saved like documents ([the format](docs/file-format.md)).
 
 ## Documents
@@ -30,4 +32,8 @@ Harmo is being planned: there is no app to use yet. What it will do, and why eac
 
 ## License
 
-Harmo is under the [MIT License](LICENSE).
+The code in this repository is under the [MIT License](LICENSE). Harmo is built with [JUCE](https://juce.com), which it
+uses under the [AGPLv3](https://www.gnu.org/licenses/agpl-3.0.html), so the app as built and shared is under the
+AGPLv3: anyone who shares Harmo, changed or not, must share its source code too. Parts of the code that don't use JUCE,
+like the music theory, can be taken under MIT on their own
+([decision 10](docs/decisions.md#10-my-code-under-mit-the-app-under-the-agplv3)).

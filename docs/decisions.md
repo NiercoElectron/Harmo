@@ -81,15 +81,74 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
 - **Decision:** Harmo is open source under the MIT license, the same as Lydia.
 - **Why:** anyone can use, change and share the code, and what people send stays under the same license.
 
+## 8. Recording
+
+- **Date:** 2026-11-28
+- **Status:** planned
+- **Decision:** Harmo records in three ways: audio over the progression while it plays (singing or playing a melody,
+  like a sketch of a song); chords played on a MIDI keyboard, turned into chords in the progression; and the
+  progression's own sound exported to an audio file (WAV or MP3).
+- **Why:** I want to sketch whole ideas in Harmo, not only the chords.
+- **Notes (from Claude):** recorded audio must be shifted by the delay of the sound card, or it lands out of time. A
+  MIDI keyboard works in Chrome and Edge but not in Safari. A project with audio becomes a zip with the JSON and the
+  audio inside ([file-format.md](file-format.md)). Claude suggested recording after the first version, since it needs
+  the playback, the loop and the bars working first; not decided yet.
+
+## 9. C++ with JUCE
+
+- **Date:** 2026-11-28
+- **Status:** adopted
+- **Decision:** Harmo is written in C++ with [JUCE](https://juce.com), the library most audio apps and plugins are
+  made with. It runs on its own (standalone) and as a plugin inside a DAW, on computers.
+- **Why:** I won't make an app that can't have all the features I want. Claude compared four options: TypeScript with
+  React (like Lydia), .NET, C++ with JUCE, and a mix. TypeScript was its recommendation, because I already know it and
+  every feature is possible in a browser. But only C++ with JUCE gives the lowest recording delay on every system and
+  lets Harmo run inside a DAW, sending its chords straight to the song.
+- **What it costs:** C++ is the hardest of the four, the interface takes more work than in React, Harmo no longer opens
+  in a browser, and nothing from Lydia's code carries over. Phones are possible with JUCE, with more work.
+- **The license:** JUCE is offered under the AGPLv3 or under its own license (free up to US$20,000 of revenue a year),
+  as its [license page](https://juce.com/legal/juce-9-licence/) and [FAQ](https://juce.com/get-juce/) say (read on
+  2026-11-28). Its own license doesn't fit an open source project, so Harmo built with JUCE is under the AGPLv3; this
+  affects decision 7.
+- **Before that, with TypeScript in mind:** the MIDI keyboard was limited to Chrome and Edge, and saving depended on the
+  browser (decision 8 and the file format). With JUCE both work the same on every system.
+
+## 10. My code under MIT, the app under the AGPLv3
+
+- **Date:** 2026-11-28
+- **Status:** adopted
+- **Decision:** the code I write for Harmo stays under the MIT license (decision 7). The app built with JUCE, as it is
+  shared, is under the AGPLv3, because that is the license JUCE is used under (decision 9). The README explains it.
+- **Why:** Claude gave two options: the whole repository under the AGPLv3, which it recommended as simpler, or this one.
+  I chose this one: my own code can still be taken under MIT, for example the music theory, which doesn't use JUCE.
+
+## 11. The interface drawn with JUCE
+
+- **Date:** 2026-11-28
+- **Status:** planned
+- **Decision:** the interface is drawn with JUCE, in C++, not made in HTML and JavaScript inside JUCE (WebView).
+- **Why:** Claude's recommendation: one language for everything, and lighter inside a DAW. Lists and menus take more
+  work than in a web page.
+
+## 12. Standalone and VST3 on Windows first
+
+- **Date:** 2026-11-28
+- **Status:** planned
+- **Decision:** the first builds are Harmo on its own (standalone) and the VST3 plugin, on Windows. The AU plugin and the
+  Mac come later; I have a MacBook to test on.
+- **Why:** Windows is where I make music, and VST3 is the format most DAWs on Windows load.
+
 ## Open questions
 
-- **Technology:** a web app first, so it opens anywhere, as Claude suggested? With the same tools as Lydia (React,
-  TypeScript, Vite)?
-- **Computer or phone first?** With the circle and the instrument side by side, a phone screen is tight.
+- **How the code is built and tested:** CMake, JUCE 9 downloaded by CMake at a fixed version, Catch2 for the tests,
+  and the music theory in plain C++ without JUCE, as Claude suggested? The compiler on Windows: the Build Tools for
+  Visual Studio, used from VS Code?
 - **Which instruments first:** guitar and piano, or another one (cavaquinho, bass…)?
 - **Guitar shapes:** only the ones found in chord books, or also freer jazz voicings?
 - **The bass note:** choosing inversions and slash chords (C/E, G/B), and how to mark the bass on the circle.
-- **Getting a progression out of Harmo:** text, MIDI for other music apps, a printed chord chart?
+- **Getting a progression out of Harmo:** text, MIDI for other music apps, a printed chord chart? (Audio is in
+  decision 8.)
+- **Recording audio:** one track (a sketch) or several (voice, guitar, percussion)? And in which version?
 - **Shortest length of a chord:** is half a beat enough?
 - **Changing the time signature or the BPM** in the middle of a song.
 - **The file:** is `.harmo` a good name, and should the file keep a history of versions?

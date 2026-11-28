@@ -7,6 +7,12 @@ node_modules
 dist
 *.local
 
+# What C++ builds make
+build
+out
+cmake-build-*
+.vs
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

@@ -11,7 +11,7 @@ Harmo is being planned, and there is no code yet. Ideas are the most useful help
 Open an issue with **Bug** and say:
 
 - what you did, step by step, and what happened instead of what you expected;
-- Harmo's version, the system, and the browser;
+- Harmo's version, the system, and whether it ran on its own or inside a DAW (which one, and the plugin format);
 - the error's code, if Harmo showed one. [docs/errors.md](docs/errors.md) says what each code means.
 
 A project (`.harmo`) or a screenshot that shows the problem helps a lot. If a chord has the wrong name or degree, say
@@ -58,4 +58,5 @@ Then open a pull request saying what it changes and why, and how you checked it.
 
 ## License
 
-What you send is under the same [MIT License](LICENSE) as the rest of Harmo.
+What you send is under the same [MIT License](LICENSE) as the rest of Harmo's code. The app built with JUCE is under
+the AGPLv3 (see the README).
