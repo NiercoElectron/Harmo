@@ -32,6 +32,11 @@ struct Interval
 // sharps mixed, or anything after the number.
 std::optional<Interval> parseInterval(std::string_view text);
 
+// The interval's name on the screen, by its kind and number, with no sharps or flats: R (the root), m2, M2, m3, M3, P4,
+// d5, P5, m6, M6, m7, M7, and on to M9, A11, m13 (decision 15). m is minor, M major, P perfect, d diminished and A
+// augmented. In Portuguese the same names are T, 2m, 2M, 3m… which come with the translations.
+std::string qualityName(Interval interval);
+
 // The circle's own name for a number of semitones from 0 to 11, used when no chord says otherwise: 1, b2, 2, b3, 3, 4,
 // b5, 5, b6, 6, b7, 7. Other numbers are brought into one octave first.
 Interval defaultInterval(int semitones);

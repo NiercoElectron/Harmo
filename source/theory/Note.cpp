@@ -74,13 +74,24 @@ Note transpose(Note note, Interval interval)
     return result;
 }
 
-Note simplified(Note note)
+Note plainNote(int pitchClass, Accidentals accidentals)
 {
-    if (note.accidental >= -1 && note.accidental <= 1)
-        return note;
-
-    // Each pitch class with its plainest name, flats rather than sharps.
-    static constexpr std::array<Note, 12> plainest{{
+    // The black keys of a piano are the only ones with two names: each as a sharp and as a flat.
+    static constexpr std::array<Note, 12> withSharps{{
+        {0, 0},
+        {0, 1},
+        {1, 0},
+        {1, 1},
+        {2, 0},
+        {3, 0},
+        {3, 1},
+        {4, 0},
+        {4, 1},
+        {5, 0},
+        {5, 1},
+        {6, 0},
+    }};
+    static constexpr std::array<Note, 12> withFlats{{
         {0, 0},
         {1, -1},
         {1, 0},
@@ -94,6 +105,8 @@ Note simplified(Note note)
         {6, -1},
         {6, 0},
     }};
-    return plainest[static_cast<size_t>(note.pitchClass())];
+
+    const auto key = static_cast<size_t>(wrapOctave(pitchClass));
+    return accidentals == Accidentals::sharps ? withSharps[key] : withFlats[key];
 }
 } // namespace harmo

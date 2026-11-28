@@ -8,21 +8,25 @@ What each part of Harmo does, and its shortcuts. Every shortcut is also in the [
 ## The circle of intervals
 
 The circle builds one chord. Its 12 points are the 12 notes of an octave, counted from the **tonic**, at the top, a
-semitone per step going clockwise. Outside each point is its interval from the tonic (1, b2, 2, b3…) and, under it, its
-note.
+semitone per step going clockwise. Outside each point is its interval from the tonic and, under it, its note.
+
+Intervals are named by their kind and number: **R** is the root, **m** minor, **M** major, **P** perfect, **d**
+diminished and **A** augmented. Around the circle they are R, m2, M2, m3, M3, P4, d5, P5, m6, M6, m7, M7.
 
 - **Choose the tonic** with **Tonic**, above the circle. The circle turns to the new key and the chord follows.
+- **♯ or ♭** next to it writes the notes with sharps (C#, D#, F#) or flats (Db, Eb, Gb). Harmo remembers the choice on
+  your computer, for every song, in the app and in the plugin. Degrees keep their flats, as they are taught: bVII.
 - **Click a note** to mark it, and again to unmark it. Anywhere near the point works, its labels too.
 - **Harmo finds the root** and names the chord in the middle, with its degree in the key: D, F, A and C in C are
   **Dm7, ii in C**. While the root still gives the chord a name, it stays where it is as you add notes; when it doesn't,
   Harmo looks for another one, going round from the tonic.
 - **Right click a note** to make it the root yourself. C, E, G and A are C6 to Harmo; with a right click on A they are
   Am7. A root chosen this way has a second ring, and Harmo doesn't move it while it is marked.
-- **The shape** joins the marked notes. Inside each note is its interval from the chord's root, and its colour says
-  what it does in the chord: **root**, **third**, **fifth**, **seventh** or **other** (a 2, 4, 6, 9, 11 or 13). The key
-  is under the circle.
-- **The spelling follows the chord**: the same point is a #5 in an augmented chord and a b6 elsewhere, and a 9 in an
-  add9 chord and a 2 elsewhere.
+- **The shape** joins the marked notes. Inside each note is its interval from the chord's root (R, m3, P5, m7 in a
+  minor seventh chord), and its colour says what it does in the chord: **root**, **third**, **fifth**, **seventh** or
+  **other** (a 2, 4, 6, 9, 11 or 13). The key is under the circle.
+- **The intervals follow the chord**: the same point is an A5 in an augmented chord and an m6 elsewhere, and an M9 in
+  an add9 chord and an M2 elsewhere.
 - Notes Harmo has no name for show **?**. A single note shows its name.
 
 In a DAW, the circle stays as it was when the plugin's window is closed and opened again.

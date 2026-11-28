@@ -188,15 +188,37 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
 - **How:** the music theory reads the circle ([Circle.h](../source/theory/Circle.h)): it recognizes chords by
   semitones (`matchChord`), finds the root, spells the notes and gives each its role. When no root was there before,
   the first one going round from the tonic wins, so C, E, G and A are C6, and B, D, F and A are Dm6, until a right
-  click says otherwise. On the screen ([CircleComponent.cpp](../source/plugin/CircleComponent.cpp)) a note's name with
-  two flats or sharps is shown with one (the b5 of Db is Abb on paper and G on the screen), as Claude suggested. The
-  circle is kept in the processor, so a DAW can close and open the window without losing it.
-- **Checked (2026-11-28):** 32 tests pass. `tests/theory/CircleTests.cpp` checks the root found (Dm7, G7, Em), the
-  root kept (Am to Am7, C to C6), the root moved when it stops giving a name or is unmarked, the root chosen by hand
-  (Am7, Bm7b5, kept with no name), the spelling (b5 in Cdim, #5 in Caug, bb7 in a dim7, 9 in Cadd9), the circle's own
-  spelling and each note's role; `NoteTests.cpp` checks the simplified names. In the app, clicking D, F, A and C shows
-  Dm7, ii in C, and a right click on F turns it into F6, IV in C, with the colours of each role. Not tried inside FL
-  Studio yet.
+  click says otherwise. The circle ([CircleComponent.cpp](../source/plugin/CircleComponent.cpp)) is kept in the
+  processor, so a DAW can close and open the window without losing it. How notes and intervals are written on it
+  changed the same day: decision 15.
+- **Checked (2026-11-28):** `tests/theory/CircleTests.cpp` checks the root found (Dm7, G7, Em), the root kept (Am to
+  Am7, C to C6), the root moved when it stops giving a name or is unmarked, the root chosen by hand (Am7, Bm7b5, kept
+  with no name), the spelling (b5 in Cdim, #5 in Caug, bb7 in a dim7, 9 in Cadd9), the circle's own spelling and each
+  note's role. In the app, clicking D, F, A and C shows Dm7, ii in C, and a right click on F turns it into F6, IV in C,
+  with the colours of each role. Not tried inside FL Studio yet.
+
+## 15. Interval names without sharps or flats, and note names with sharps
+
+- **Date:** 2026-11-28
+- **Status:** adopted
+- **Decision:** I don't like flats much, so:
+  - **Intervals are named by their kind and number**, the system taught in Brazil as T, 2m, 2M, 3m, 3M, 4J, 5d, 5J,
+    6m, 6M, 7m, 7M. On the screen they are in English for now, R, m2, M2, m3, M3, P4, d5, P5, m6, M6, m7, M7 (and M9,
+    A11, m13…), around the circle and inside its marked notes; the Portuguese names come with the translations, like
+    Lydia's. It was my idea; Claude had offered to swap only b5 and b6 for #4 and #5.
+  - **Note names use sharps** (C#, D#, F#, G#, A#), with a ♯/♭ choice above the circle for flats. The choice is mine
+    as a person, not the song's: it is kept on the computer and shared by the app and the plugin.
+  - **Degrees keep their flats** (bVII), as degrees are taught.
+- **Why:** the interval names say what an interval is without a sign, and C# reads better to me than Db. Inside,
+  Harmo still spells as a musician would (b3, #5, E#, the b5 of Db is Abb), in the theory and in the files: only what
+  is shown changes.
+- **How:** `qualityName` names an interval and `plainNote` writes one of the 12 keys with sharps or flats
+  ([Interval.h](../source/theory/Interval.h), [Note.h](../source/theory/Note.h)). The choice is kept in
+  `%APPDATA%\Harmo\Preferences.settings` ([Preferences.h](../source/plugin/Preferences.h)), its own file, because
+  JUCE's standalone app keeps its audio settings in `Harmo.settings` in the same folder, as Claude found while testing.
+- **Checked (2026-11-28):** 34 tests pass. `IntervalTests.cpp` checks every interval name from R to M13 and the
+  circle's twelve; `NoteTests.cpp` checks the names with sharps and with flats. In the app, the circle shows R, m2, M2…
+  around it, R, m3, P5 and m7 inside Dm7, and C#, D#, F#; pressing ♭ turns them into Db, Eb, Gb, and ♯ back.
 
 ## Open questions
 

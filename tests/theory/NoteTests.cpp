@@ -46,15 +46,22 @@ TEST_CASE("A note moved by an interval keeps the right letter")
     CHECK(transpose(note("A"), interval("9")).name() == "B");
 }
 
-TEST_CASE("Notes with two sharps or flats are shown with one at most")
+TEST_CASE("Notes are shown by their plain name, with sharps or flats as preferred")
 {
-    CHECK(simplified(note("Abb")).name() == "G");
-    CHECK(simplified(note("Fbb")).name() == "Eb");
-    CHECK(simplified(note("G##")).name() == "A");
-    CHECK(simplified(note("E#")).name() == "E#");
-    CHECK(simplified(note("Cb")).name() == "Cb");
-    CHECK(simplified(note("D")).name() == "D");
+    const char* sharps[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+    const char* flats[] = {"C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"};
+    for (int key = 0; key < 12; ++key)
+    {
+        CHECK(plainNote(key, Accidentals::sharps).name() == sharps[key]);
+        CHECK(plainNote(key, Accidentals::flats).name() == flats[key]);
+    }
 
-    // The b5 of Db is Abb on paper, and G on the screen.
-    CHECK(simplified(transpose(note("Db"), interval("b5"))).name() == "G");
+    CHECK(plainNote(13, Accidentals::sharps).name() == "C#");
+    CHECK(plainNote(-1, Accidentals::flats).name() == "B");
+
+    // The b5 of Db is Abb on paper; on the screen it is G.
+    CHECK(plainNote(transpose(note("Db"), interval("b5")).pitchClass(), Accidentals::sharps).name() == "G");
+
+    // The 7 of F# is E# on paper; on the screen it is F.
+    CHECK(plainNote(transpose(note("F#"), interval("7")).pitchClass(), Accidentals::flats).name() == "F");
 }

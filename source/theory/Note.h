@@ -35,7 +35,14 @@ std::optional<Note> parseNote(std::string_view text);
 // and the sharps or flats make up the rest. F# and a "7" give E#, not F; C and a "b5" give Gb, not F#.
 Note transpose(Note note, Interval interval);
 
-// The same key written with at most one sharp or flat, to show on the screen: Abb becomes G and G## becomes A. A note
-// with one sharp or flat, like E# or Cb, stays as it is, because that is how a musician writes it in its key.
-Note simplified(Note note);
+// How note names are written on the screen, as the person prefers (decision 15).
+enum class Accidentals
+{
+    sharps,
+    flats,
+};
+
+// The plain name of one of the 12 keys, from 0 (C) to 11 (B), with sharps (C, C#, D, D#…) or flats (C, Db, D, Eb…).
+// Harmo keeps the spelling a musician would use (E#, Abb) for its own work, and shows this plain name.
+Note plainNote(int pitchClass, Accidentals accidentals);
 } // namespace harmo

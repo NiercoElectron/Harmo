@@ -1,25 +1,48 @@
 // Harmo's window, the same in the app and inside a DAW, drawn with JUCE (decision 11). For now it holds the tonic
-// selector, the circle of intervals (decision 14) and the key to the circle's colours.
+// selector, the choice of sharps or flats for note names (decision 15), the circle of intervals (decision 14) and the
+// key to the circle's colours.
 
 #pragma once
 
 #include "plugin/CircleComponent.h"
 #include "plugin/PluginProcessor.h"
+#include "plugin/Preferences.h"
 
-class HarmoEditor final : public juce::AudioProcessorEditor
+class HarmoEditor final : public juce::AudioProcessorEditor, private juce::ChangeListener
 {
 public:
     explicit HarmoEditor(HarmoProcessor&);
-    ~HarmoEditor() override = default;
+    ~HarmoEditor() override;
 
     void paint(juce::Graphics&) override;
     void resized() override;
 
 private:
+    // Called when the preferences change, here or in another Harmo window.
+    void changeListenerCallback(juce::ChangeBroadcaster*) override;
+
+    // Writes the tonics in the selector with the sharps or flats preferred, and lights the button that was chosen.
+    void showAccidentals();
+
     HarmoProcessor& harmoProcessor;
+
+    // Draws the ♯ and ♭ buttons' signs bigger than JUCE's buttons draw text, which made them hard to read.
+    struct SignButtonLook final : juce::LookAndFeel_V4
+    {
+        juce::Font getTextButtonFont(juce::TextButton&, int buttonHeight) override
+        {
+            return juce::FontOptions(static_cast<float>(buttonHeight) * 0.75f);
+        }
+    };
+
+    // Shared by every Harmo window in the same program, so they all show the same choice.
+    juce::SharedResourcePointer<Preferences> preferences;
+    SignButtonLook signButtonLook;
 
     juce::Label tonicLabel;
     juce::ComboBox tonicSelector;
+    juce::TextButton sharpsButton;
+    juce::TextButton flatsButton;
     CircleComponent circle;
 
     // Where the key to the colours is drawn, under the circle.

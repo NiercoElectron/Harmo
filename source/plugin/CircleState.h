@@ -11,7 +11,8 @@
 
 struct CircleState
 {
-    // The tonic's place in tonicNames(), from 0 (C) to 11 (B).
+    // The tonic, as one of the 12 keys from 0 (C) to 11 (B). Its name, with sharps or flats, is the person's
+    // preference (decision 15).
     int tonic = 0;
 
     // Which of the 12 points are marked, from the tonic (0) going round.
@@ -31,10 +32,3 @@ struct CircleState
         return points;
     }
 };
-
-// The tonics the selector offers, spelled as key signatures usually are.
-inline const std::array<const char*, 12>& tonicNames()
-{
-    static const std::array<const char*, 12> names{"C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"};
-    return names;
-}

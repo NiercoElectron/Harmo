@@ -22,11 +22,6 @@ juce::String fromStd(const std::string& text)
     return juce::String::fromUTF8(text.c_str());
 }
 
-harmo::Note tonicOf(const CircleState& state)
-{
-    return *harmo::parseNote(tonicNames()[static_cast<size_t>(state.tonic)]);
-}
-
 const harmo::CircleNote* noteAt(const harmo::CircleReading& reading, int point)
 {
     for (const auto& note : reading.notes)
@@ -38,7 +33,8 @@ const harmo::CircleNote* noteAt(const harmo::CircleReading& reading, int point)
 }
 } // namespace
 
-CircleComponent::CircleComponent(CircleState& circleState) : state(circleState)
+CircleComponent::CircleComponent(CircleState& circleState, const Preferences& personalPreferences)
+    : state(circleState), preferences(personalPreferences)
 {
     refresh();
 }
@@ -113,7 +109,10 @@ void CircleComponent::paint(juce::Graphics& g)
 {
     const auto middle = centre();
     const float radius = ringRadius();
-    const auto tonic = tonicOf(state);
+    const auto accidentals = preferences.accidentals();
+
+    // A point's note, by its plain name with the sharps or flats the person prefers (decision 15).
+    const auto noteName = [&](int point) { return fromStd(harmo::plainNote(state.tonic + point, accidentals).name()); };
 
     g.setColour(colours::ring);
     g.drawEllipse(juce::Rectangle<float>(radius * 2.0f, radius * 2.0f).withCentre(middle), 1.5f);
@@ -135,20 +134,10 @@ void CircleComponent::paint(juce::Graphics& g)
         g.strokePath(shape, juce::PathStrokeType(1.5f));
     }
 
-    const auto rootNote =
-        reading.root.point ? harmo::transpose(tonic, harmo::defaultInterval(*reading.root.point)) : tonic;
-
     for (int point = 0; point < 12; ++point)
     {
         const auto* note = noteAt(reading, point);
         const auto place = placeOf(point, radius);
-        const auto fromTonic = harmo::defaultInterval(point);
-
-        // The note's name: spelled by the chord when it is marked, by the circle when it isn't.
-        auto name = harmo::transpose(tonic, fromTonic);
-        if (note != nullptr)
-            name = harmo::transpose(rootNote, note->fromRoot);
-        name = harmo::simplified(name);
 
         if (note != nullptr)
         {
@@ -167,7 +156,8 @@ void CircleComponent::paint(juce::Graphics& g)
 
             g.setColour(colours::text);
             g.setFont(juce::FontOptions(13.0f, juce::Font::bold));
-            g.drawText(fromStd(note->fromRoot.text()), disc, juce::Justification::centred);
+            // Inside: the interval from the chord's root, by its kind (R, m3, P5, m7…).
+            g.drawText(fromStd(harmo::qualityName(note->fromRoot)), disc, juce::Justification::centred);
         }
         else
         {
@@ -179,11 +169,11 @@ void CircleComponent::paint(juce::Graphics& g)
         const auto label = placeOf(point, radius + labelDistance);
         g.setColour(note != nullptr ? colours::text : colours::quiet);
         g.setFont(juce::FontOptions(16.0f, juce::Font::bold));
-        g.drawText(fromStd(fromTonic.text()), juce::Rectangle<float>(60.0f, 20.0f).withCentre(label.translated(0, -8)),
-                   juce::Justification::centred);
+        g.drawText(fromStd(harmo::qualityName(harmo::defaultInterval(point))),
+                   juce::Rectangle<float>(60.0f, 20.0f).withCentre(label.translated(0, -8)), juce::Justification::centred);
         g.setColour(colours::quiet);
         g.setFont(juce::FontOptions(12.0f));
-        g.drawText(fromStd(name.name()), juce::Rectangle<float>(60.0f, 16.0f).withCentre(label.translated(0, 10)),
+        g.drawText(noteName(point), juce::Rectangle<float>(60.0f, 16.0f).withCentre(label.translated(0, 10)),
                    juce::Justification::centred);
     }
 
@@ -201,15 +191,16 @@ void CircleComponent::paint(juce::Graphics& g)
         return;
     }
 
-    const auto rootName = fromStd(harmo::simplified(rootNote).name());
-    juce::String chordName = rootName;
+    juce::String chordName = noteName(*reading.root.point);
     juce::String subtitle;
 
     if (reading.suffix)
     {
         chordName += fromStd(*reading.suffix);
+
+        // The degree keeps its flats (bVII), as degrees are taught (decision 15).
         const auto degree = harmo::degreeName(harmo::defaultInterval(*reading.root.point), reading.intervals());
-        subtitle = fromStd(degree) + " in " + tonicNames()[static_cast<size_t>(state.tonic)];
+        subtitle = fromStd(degree) + " in " + noteName(0);
     }
     else if (reading.notes.size() > 1)
     {

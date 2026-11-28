@@ -6,13 +6,14 @@
 #pragma once
 
 #include "plugin/CircleState.h"
+#include "plugin/Preferences.h"
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
 class CircleComponent final : public juce::Component
 {
 public:
-    explicit CircleComponent(CircleState& state);
+    CircleComponent(CircleState& state, const Preferences& preferences);
 
     // Reads the circle again, after something outside it changed, like the tonic.
     void refresh();
@@ -31,6 +32,7 @@ private:
     int pointAt(juce::Point<float> position) const;
 
     CircleState& state;
+    const Preferences& preferences;
     harmo::CircleReading reading;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(CircleComponent)

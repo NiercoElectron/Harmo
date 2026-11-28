@@ -41,6 +41,39 @@ TEST_CASE("Intervals are written back as they were read")
         CHECK(interval(text).text() == text);
 }
 
+TEST_CASE("Intervals are shown by their kind and number, with no sharps or flats")
+{
+    CHECK(qualityName(interval("1")) == "R");
+    CHECK(qualityName(interval("b2")) == "m2");
+    CHECK(qualityName(interval("2")) == "M2");
+    CHECK(qualityName(interval("b3")) == "m3");
+    CHECK(qualityName(interval("3")) == "M3");
+    CHECK(qualityName(interval("4")) == "P4");
+    CHECK(qualityName(interval("#4")) == "A4");
+    CHECK(qualityName(interval("b5")) == "d5");
+    CHECK(qualityName(interval("5")) == "P5");
+    CHECK(qualityName(interval("#5")) == "A5");
+    CHECK(qualityName(interval("b6")) == "m6");
+    CHECK(qualityName(interval("6")) == "M6");
+    CHECK(qualityName(interval("bb7")) == "d7");
+    CHECK(qualityName(interval("b7")) == "m7");
+    CHECK(qualityName(interval("7")) == "M7");
+    CHECK(qualityName(interval("b9")) == "m9");
+    CHECK(qualityName(interval("9")) == "M9");
+    CHECK(qualityName(interval("#9")) == "A9");
+    CHECK(qualityName(interval("11")) == "P11");
+    CHECK(qualityName(interval("#11")) == "A11");
+    CHECK(qualityName(interval("b13")) == "m13");
+    CHECK(qualityName(interval("13")) == "M13");
+}
+
+TEST_CASE("The circle's points are named R, m2, M2, m3, M3, P4, d5, P5, m6, M6, m7, M7")
+{
+    const char* expected[] = {"R", "m2", "M2", "m3", "M3", "P4", "d5", "P5", "m6", "M6", "m7", "M7"};
+    for (int semitones = 0; semitones < 12; ++semitones)
+        CHECK(qualityName(defaultInterval(semitones)) == expected[semitones]);
+}
+
 TEST_CASE("Text that isn't an interval is refused")
 {
     for (const auto* text : {"", "b", "#", "0", "14", "3b", "b#3", "x", "3 ", "-3"})

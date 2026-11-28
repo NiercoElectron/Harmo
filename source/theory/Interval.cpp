@@ -70,6 +70,43 @@ std::optional<Interval> parseInterval(std::string_view text)
     return interval;
 }
 
+std::string qualityName(Interval interval)
+{
+    if (interval.degree == 1 && interval.alteration == 0)
+        return "R";
+
+    // Unisons, fourths and fifths (and their octaves: 8, 11, 12) are perfect; the others are major or minor.
+    const int step = (interval.degree - 1) % 7;
+    const bool perfect = step == 0 || step == 3 || step == 4;
+
+    // How far the interval is from its plain form: perfect, or major.
+    const int alteration = interval.alteration;
+    std::string kind;
+    if (perfect)
+    {
+        if (alteration == 0)
+            kind = "P";
+        else if (alteration < 0)
+            kind = std::string(static_cast<size_t>(-alteration), 'd');
+        else
+            kind = std::string(static_cast<size_t>(alteration), 'A');
+    }
+    else
+    {
+        // A major interval a semitone smaller is minor; smaller still, diminished.
+        if (alteration == 0)
+            kind = "M";
+        else if (alteration == -1)
+            kind = "m";
+        else if (alteration < -1)
+            kind = std::string(static_cast<size_t>(-alteration - 1), 'd');
+        else
+            kind = std::string(static_cast<size_t>(alteration), 'A');
+    }
+
+    return kind + std::to_string(interval.degree);
+}
+
 Interval defaultInterval(int semitones)
 {
     // Flats rather than sharps, as most chord charts write them; b5 rather than #4, as on the circle (decision 14).

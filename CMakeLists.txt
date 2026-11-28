@@ -59,7 +59,8 @@ if(HARMO_BUILD_APP)
     target_sources(Harmo PRIVATE
         source/plugin/PluginProcessor.cpp
         source/plugin/PluginEditor.cpp
-        source/plugin/CircleComponent.cpp)
+        source/plugin/CircleComponent.cpp
+        source/plugin/Preferences.cpp)
 
     target_compile_definitions(Harmo PUBLIC
         JUCE_WEB_BROWSER=0
