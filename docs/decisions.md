@@ -272,7 +272,8 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
   the first sample of the next block, stops after its length at the exact sample, is cut by a new chord, and that a
   full ring refuses without breaking. `tests/plugin/SoundTests.cpp` runs the processor as a DAW would: silence before
   anything is asked; Dm7 then sounds, never clipping, sends five notes out as MIDI and lets them go after two seconds,
-  silent by three; a note from a MIDI keyboard sounds. Not heard by me yet, nor tried in FL Studio.
+  silent by three; a note from a MIDI keyboard sounds. I heard it in the app the same day: it works, though the sound
+  is a bit ugly. Good enough for now; a better sound can come with the other sounds in the roadmap.
 
 ## Open questions
 
