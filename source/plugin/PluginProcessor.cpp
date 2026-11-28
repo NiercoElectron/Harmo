@@ -2,11 +2,24 @@
 
 #include "plugin/PluginProcessor.h"
 #include "plugin/PluginEditor.h"
+#include "plugin/Synth.h"
+
+namespace
+{
+// How many notes can sound at once: a chord with its bass, the tail of the one before, and a MIDI keyboard.
+constexpr int voices = 24;
+
+// How long a chord asked for by the window sounds, in seconds, before its notes are let go.
+constexpr double chordSeconds = 2.0;
+} // namespace
 
 HarmoProcessor::HarmoProcessor()
     // An instrument: no audio comes in, stereo goes out.
     : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true))
 {
+    for (int i = 0; i < voices; ++i)
+        synth.addVoice(new ElectricPianoVoice());
+    synth.addSound(new HarmoSound());
 }
 
 const juce::String HarmoProcessor::getName() const
@@ -64,8 +77,10 @@ void HarmoProcessor::changeProgramName(int index, const juce::String& newName)
 
 void HarmoProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
 {
-    // Called before the sound starts, off the audio thread: the place to get ready, for example to make room in memory.
-    juce::ignoreUnused(sampleRate, samplesPerBlock);
+    // Called before the sound starts, off the audio thread: the place to get ready.
+    juce::ignoreUnused(samplesPerBlock);
+    synth.setCurrentPlaybackSampleRate(sampleRate);
+    scheduler.setChordLength(static_cast<int>(sampleRate * chordSeconds));
 }
 
 void HarmoProcessor::releaseResources()
@@ -80,10 +95,20 @@ bool HarmoProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const
 
 void HarmoProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
 {
-    // Silence for now. The MIDI that comes in goes out unchanged, because the same buffer carries both.
-    juce::ignoreUnused(midiMessages);
     juce::ScopedNoDenormals noDenormals;
+    const int numSamples = buffer.getNumSamples();
+
+    // The chord the window asked for joins the MIDI that came in (from a keyboard or the DAW). The DAW gives a MIDI
+    // buffer with room for its own events; adding a chord's few notes fits in it in practice, though JUCE could grow
+    // it if it didn't.
+    scheduler.process(numSamples, [&](int sampleOffset, int note, bool isOn) {
+        const auto message = isOn ? juce::MidiMessage::noteOn(1, note, 0.8f) : juce::MidiMessage::noteOff(1, note);
+        midiMessages.addEvent(message, sampleOffset);
+    });
+
+    // All of it is played with Harmo's sound, and the same buffer goes out as MIDI (decision 17).
     buffer.clear();
+    synth.renderNextBlock(buffer, midiMessages, 0, numSamples);
 }
 
 bool HarmoProcessor::hasEditor() const

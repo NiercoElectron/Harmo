@@ -1,9 +1,13 @@
 // The heart of Harmo as JUCE sees it: the part that makes the sound and handles MIDI, the same in the app and in the
 // VST3 plugin (decision 12). JUCE calls processBlock many times a second from the audio thread, so nothing in it may
-// wait: no memory allocation, no locks, no files (AGENTS.md). It is silent for now: the chords come later.
+// wait: no memory allocation, no locks, no files (AGENTS.md).
+//
+// It plays the chord the window asks for, with Harmo's own sound, and sends the same notes out as MIDI, so a DAW can
+// play them with another instrument too (decision 17). Notes coming in from a MIDI keyboard are played as well.
 
 #pragma once
 
+#include "audio/ChordScheduler.h"
 #include "plugin/CircleState.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
@@ -49,8 +53,16 @@ public:
         return circle;
     }
 
+    // From the window: play these MIDI notes now, in place of the chord sounding. An empty list stops it.
+    void playChord(const std::vector<int>& notes)
+    {
+        scheduler.request(notes);
+    }
+
 private:
     CircleState circle;
+    harmo::ChordScheduler scheduler;
+    juce::Synthesiser synth;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(HarmoProcessor)
 };

@@ -14,6 +14,9 @@ Every version of Harmo and what changed in it, newest first. The format follows
 - **Ready shapes**: the 21 chords Harmo knows as buttons next to the circle, from triads to ninths. A click puts the
   chord on the root; a right click on another note carries it there, so Dm7 becomes Fm7 in two clicks. The
   half-diminished chord is written ø7.
+- **Hear the chord**: Harmo plays it whenever it changes, with a bass under it and a soft electric piano sound, and
+  again with **▶ Play** or the space bar. In a DAW the notes also go out as MIDI, and a MIDI keyboard plays with
+  Harmo's sound.
 - **Intervals named by their kind**, R, m2, M2, m3, M3, P4, d5, P5…, with no sharps or flats.
 - **Notes with sharps or flats, as you like**: ♯ and ♭ next to the tonic. Sharps to start with; Harmo remembers the
   choice for every song.

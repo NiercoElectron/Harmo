@@ -3,17 +3,23 @@
 #include "plugin/PluginEditor.h"
 
 #include "plugin/Colours.h"
+#include "theory/Voicing.h"
 
 namespace
 {
 // The music signs, from the font. Written by their code, so the source file stays plain text.
 const juce::String sharpSign = juce::String::charToString(static_cast<juce::juce_wchar>(0x266F));
 const juce::String flatSign = juce::String::charToString(static_cast<juce::juce_wchar>(0x266D));
+const juce::String playSign = juce::String::charToString(static_cast<juce::juce_wchar>(0x25B6));
 } // namespace
 
 HarmoEditor::HarmoEditor(HarmoProcessor& processor)
     : AudioProcessorEditor(&processor), harmoProcessor(processor), circle(processor.getCircleState(), *preferences)
 {
+    // The window takes the keys (the space bar plays), so its buttons don't: a button that kept the focus would be
+    // pressed again by the space bar.
+    setWantsKeyboardFocus(true);
+
     tonicLabel.setText("Tonic", juce::dontSendNotification);
     tonicLabel.setColour(juce::Label::textColourId, colours::quiet);
     addAndMakeVisible(tonicLabel);
@@ -21,8 +27,16 @@ HarmoEditor::HarmoEditor(HarmoProcessor& processor)
     tonicSelector.onChange = [this] {
         harmoProcessor.getCircleState().tonic = tonicSelector.getSelectedId() - 1;
         circle.refresh();
+        playChord();
     };
+    tonicSelector.setWantsKeyboardFocus(false);
     addAndMakeVisible(tonicSelector);
+
+    playButton.setButtonText(playSign + " Play");
+    playButton.setTooltip("Play the chord again (space bar)");
+    playButton.setWantsKeyboardFocus(false);
+    playButton.onClick = [this] { playChord(); };
+    addAndMakeVisible(playButton);
 
     // Two buttons that work as one choice: sharps or flats in note names.
     sharpsButton.setButtonText(sharpSign);
@@ -37,6 +51,7 @@ HarmoEditor::HarmoEditor(HarmoProcessor& processor)
 
         // The chosen one is painted, so it shows which is on.
         button->setColour(juce::TextButton::buttonOnColourId, colours::forRole(harmo::Role::root).withAlpha(0.6f));
+        button->setWantsKeyboardFocus(false);
         addAndMakeVisible(button);
     }
     sharpsButton.onClick = [this] { preferences->setAccidentals(harmo::Accidentals::sharps); };
@@ -50,8 +65,14 @@ HarmoEditor::HarmoEditor(HarmoProcessor& processor)
         state.placeShape(shape, state.root.point.value_or(0));
         circle.refresh();
         shapes.showShape(state.shape);
+        playChord();
     };
-    circle.onChange = [this] { shapes.showShape(harmoProcessor.getCircleState().shape); };
+
+    // Every change of the chord plays it (decision 17).
+    circle.onChange = [this] {
+        shapes.showShape(harmoProcessor.getCircleState().shape);
+        playChord();
+    };
     shapes.showShape(harmoProcessor.getCircleState().shape);
     addAndMakeVisible(shapes);
 
@@ -75,6 +96,23 @@ HarmoEditor::~HarmoEditor()
 void HarmoEditor::changeListenerCallback(juce::ChangeBroadcaster*)
 {
     showAccidentals();
+}
+
+void HarmoEditor::playChord()
+{
+    const auto& state = harmoProcessor.getCircleState();
+    const auto reading = harmo::readCircle(state.markedPoints(), state.root);
+    harmoProcessor.playChord(harmo::voiceChord(state.tonic, reading));
+}
+
+bool HarmoEditor::keyPressed(const juce::KeyPress& key)
+{
+    if (key == juce::KeyPress::spaceKey)
+    {
+        playChord();
+        return true;
+    }
+    return false;
 }
 
 void HarmoEditor::showAccidentals()
@@ -123,6 +161,8 @@ void HarmoEditor::resized()
     top.removeFromLeft(12);
     sharpsButton.setBounds(top.removeFromLeft(32));
     flatsButton.setBounds(top.removeFromLeft(32));
+    top.removeFromLeft(12);
+    playButton.setBounds(top.removeFromLeft(80));
 
     legendArea = area.removeFromBottom(24);
 

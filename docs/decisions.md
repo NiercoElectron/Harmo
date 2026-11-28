@@ -247,6 +247,33 @@ most of the code. Where an idea or a suggestion came from Claude, the entry says
   on G turns the shape off. Claude found that CTest on Windows can't run a test whose name has ø in it (the console
   mangles it), so test names stay in plain ASCII (AGENTS.md).
 
+## 17. Hearing the chord
+
+- **Date:** 2026-11-28
+- **Status:** adopted
+- **Decision:** Harmo plays the chord on the circle. I chose each part from Claude's options:
+  - **The easiest sound for now**: a soft electric piano made by the code, with no recorded samples. Later, I want
+    Harmo to be able to play through other instrument plugins (in the roadmap).
+  - **It plays whenever the chord changes** (a note clicked, a ready shape, the tonic), and again with **▶ Play** or the
+    space bar.
+  - **A bass and the chord**: the root an octave down, between E2 and D#3, and the chord's notes together from middle
+    C up to B4, like two hands on a piano.
+  - **In a DAW, its own sound and MIDI**: the same notes go out as MIDI, so another instrument can play them; it is
+    the start of sending the chords to the song (decision 12).
+- **Why:** a chord is for hearing; and the progression will need sound to play in a loop.
+- **How:** [Voicing.h](../source/theory/Voicing.h) decides the notes. The window hands them to the audio thread
+  through [ChordScheduler.h](../source/audio/ChordScheduler.h), a small ring of requests that neither side ever waits
+  on, which switches the notes on at the start of the next block and off two seconds later. The sound is
+  [Synth.h](../source/plugin/Synth.h): a sine with a touch of its octave that fades like a struck key, 24 notes at
+  once. Notes coming in from a MIDI keyboard are played too. The window keeps the keys, and its buttons don't, so the
+  space bar can't press a ready shape again by mistake.
+- **Checked (2026-11-28):** 54 tests pass. `VoicingTests.cpp` checks the notes of Dm7, C and G, and that the bass and
+  the chord stay in their ranges for every root in every key. `ChordSchedulerTests.cpp` checks that a chord starts at
+  the first sample of the next block, stops after its length at the exact sample, is cut by a new chord, and that a
+  full ring refuses without breaking. `tests/plugin/SoundTests.cpp` runs the processor as a DAW would: silence before
+  anything is asked; Dm7 then sounds, never clipping, sends five notes out as MIDI and lets them go after two seconds,
+  silent by three; a note from a MIDI keyboard sounds. Not heard by me yet, nor tried in FL Studio.
+
 ## Open questions
 
 - **Which instruments first:** guitar and piano, or another one (cavaquinho, bass…)?

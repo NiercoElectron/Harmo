@@ -22,6 +22,12 @@ private:
     // Called when the preferences change, here or in another Harmo window.
     void changeListenerCallback(juce::ChangeBroadcaster*) override;
 
+    // Plays what is on the circle: the bass and the chord (decision 17). An empty circle stops the sound.
+    void playChord();
+
+    // The space bar plays the chord again.
+    bool keyPressed(const juce::KeyPress& key) override;
+
     // Writes the tonics in the selector with the sharps or flats preferred, and lights the button that was chosen.
     void showAccidentals();
 
@@ -44,7 +50,11 @@ private:
     juce::ComboBox tonicSelector;
     juce::TextButton sharpsButton;
     juce::TextButton flatsButton;
+    juce::TextButton playButton;
     CircleComponent circle;
+
+    // Shows the buttons' tooltips when the mouse rests on them.
+    juce::TooltipWindow tooltips{this, 600};
     ShapesPanel shapes;
 
     // Where the key to the colours is drawn, under the circle.

@@ -26,7 +26,8 @@ add_library(harmo_theory STATIC
     source/theory/Interval.cpp
     source/theory/Note.cpp
     source/theory/Chord.cpp
-    source/theory/Circle.cpp)
+    source/theory/Circle.cpp
+    source/theory/Voicing.cpp)
 target_include_directories(harmo_theory PUBLIC source)
 
 if(MSVC)
@@ -56,12 +57,14 @@ if(HARMO_BUILD_APP)
         NEEDS_WEB_BROWSER FALSE
         NEEDS_CURL FALSE)
 
-    target_sources(Harmo PRIVATE
+    # What JUCE runs, the same for the app and the plugin. The sound tests build it too.
+    set(HARMO_PLUGIN_SOURCES
         source/plugin/PluginProcessor.cpp
         source/plugin/PluginEditor.cpp
         source/plugin/CircleComponent.cpp
         source/plugin/Preferences.cpp
         source/plugin/ShapesPanel.cpp)
+    target_sources(Harmo PRIVATE ${HARMO_PLUGIN_SOURCES})
 
     target_compile_definitions(Harmo PUBLIC
         JUCE_WEB_BROWSER=0
@@ -89,7 +92,9 @@ if(HARMO_BUILD_TESTS)
         tests/theory/IntervalTests.cpp
         tests/theory/NoteTests.cpp
         tests/theory/ChordTests.cpp
-        tests/theory/CircleTests.cpp)
+        tests/theory/CircleTests.cpp
+        tests/theory/VoicingTests.cpp
+        tests/audio/ChordSchedulerTests.cpp)
     target_link_libraries(harmo_tests PRIVATE harmo_theory Catch2::Catch2WithMain)
 
     # Each TEST_CASE becomes its own test in CTest and in VS Code's Testing panel.
@@ -97,4 +102,22 @@ if(HARMO_BUILD_TESTS)
     list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
     include(Catch)
     catch_discover_tests(harmo_tests)
+
+    # The sound tests run Harmo's processor without a window or a DAW: a chord asked for must sound and go out as
+    # MIDI. They build the plugin's code into a console program of their own, with JUCE.
+    if(HARMO_BUILD_APP)
+        juce_add_console_app(harmo_sound_tests PRODUCT_NAME "Harmo sound tests")
+        target_sources(harmo_sound_tests PRIVATE tests/plugin/SoundTests.cpp ${HARMO_PLUGIN_SOURCES})
+        target_compile_definitions(harmo_sound_tests PRIVATE
+            JucePlugin_Name="Harmo"
+            JUCE_WEB_BROWSER=0
+            JUCE_USE_CURL=0)
+        target_link_libraries(harmo_sound_tests PRIVATE
+            harmo_theory
+            juce::juce_audio_utils
+            juce::juce_recommended_config_flags
+            juce::juce_recommended_warning_flags
+            Catch2::Catch2WithMain)
+        catch_discover_tests(harmo_sound_tests)
+    endif()
 endif()

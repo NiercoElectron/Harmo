@@ -20,6 +20,9 @@ ShapesPanel::ShapesPanel()
     {
         auto button = std::make_unique<juce::TextButton>(juce::String::fromUTF8(shapes[i].label.c_str()));
         button->setColour(juce::TextButton::buttonOnColourId, colours::forRole(harmo::Role::root).withAlpha(0.6f));
+
+        // The window keeps the keys, so the space bar plays the chord instead of pressing this button again.
+        button->setWantsKeyboardFocus(false);
         button->onClick = [this, i] {
             if (onShapeChosen)
                 onShapeChosen(i);

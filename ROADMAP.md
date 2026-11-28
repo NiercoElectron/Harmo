@@ -26,6 +26,7 @@ Want something that isn't here? Open an issue with **Idea**, and say how you do 
 - **Building a chord by clicking frets or keys.**
 - **Changing the mode** (major, minor, Dorian, Mixolydian…) of the whole progression.
 - **Ways of playing the chords**: held, strummed, arpeggios and styles like bossa nova, baião or samba.
+- **Other sounds**: Harmo plays through an instrument plugin you choose, instead of its own electric piano.
 
 ## Ideas we'd like to do
 

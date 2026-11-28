@@ -3,6 +3,7 @@
 What each part of Harmo does, and its shortcuts. Every shortcut is also in the [table at the end](#all-shortcuts).
 
 - [The circle of intervals](#the-circle-of-intervals)
+- [Hearing the chord](#hearing-the-chord)
 - [All shortcuts](#all-shortcuts)
 
 ## The circle of intervals
@@ -41,6 +42,20 @@ The buttons to the right of the circle are every chord Harmo knows, in groups: *
 - **Right click a note** while a shape is lit to carry the shape there: Dm7, then a right click on F, is Fm7.
 - **Click a note** to change the notes by hand: the shape turns off, and a right click again only makes a note the root.
 
+## Hearing the chord
+
+Harmo plays the chord whenever it changes: a note clicked, a ready shape, another tonic. **▶ Play**, or the **space
+bar**, plays it again. The root sounds an octave down, as a bass, and the chord's notes together above middle C, with a
+soft electric piano; the notes die away by themselves.
+
+- **In the app**, the sound goes to the computer's speakers or headphones. **Options**, at the top left, chooses the
+  sound card and a MIDI keyboard.
+- **In a DAW**, Harmo is an instrument: its sound comes out of its own channel. The same notes also go out as MIDI, to
+  play them with another instrument.
+- **A MIDI keyboard** plays with Harmo's sound too.
+
+In a DAW, the space bar may start the DAW's own playback instead; **▶ Play** always works.
+
 ## All shortcuts
 
 | Action                               | What it does                  |
@@ -49,3 +64,4 @@ The buttons to the right of the circle are every chord Harmo knows, in groups: *
 | Right click a note                   | Makes it the root, marking it |
 | Click a ready shape                  | Puts it on the chord's root   |
 | Right click a note, with a shape lit | Carries the shape there       |
+| Space bar                            | Plays the chord again         |
